@@ -79,6 +79,28 @@ describe("Gemini scoring", () => {
   });
 });
 
+describe("Gemini deadlines", () => {
+  it("puts a deadline on every request and falls back when the writing model times out", async () => {
+    const g = await loadGemini();
+    generateContent
+      .mockImplementationOnce(async () => {
+        throw Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+      })
+      .mockImplementationOnce(async () => ({
+        text: JSON.stringify({
+          coverLetter: "Madame, Monsieur, ".repeat(10),
+          emailSubject: "Candidature",
+          emailBody: "Bonjour, voici ma candidature.",
+          cvSuggestions: [],
+        }),
+      }));
+    const pack = await g.generateApplicationPack({ profile, cvText: "cv", job: job("a"), language: "fr", ownerName: "Satine Liotaud" });
+    expect(pack.emailSubject).toBe("Candidature");
+    expect(generateContent.mock.calls.map((c) => c[0].model)).toEqual(["write-model", "score-model"]);
+    for (const call of generateContent.mock.calls) expect(call[0].config.abortSignal).toBeInstanceOf(AbortSignal);
+  });
+});
+
 describe("Gemini application pack", () => {
   it("falls back to the scoring model when the writing model fails", async () => {
     const g = await loadGemini();

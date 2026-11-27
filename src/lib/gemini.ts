@@ -25,7 +25,7 @@ function ai(): GoogleGenAI {
 function wrapError(err: unknown, model: string): GeminiError {
   if (err instanceof GeminiError) return err;
   const e = err as { status?: number; message?: string };
-  const msg = e?.message ?? String(err);
+  const msg = (err as Error)?.name === "TimeoutError" ? "no answer before the time limit (model busy)" : (e?.message ?? String(err));
   const quota = e?.status === 429 || /quota|RESOURCE_EXHAUSTED|rate limit/i.test(msg);
   return new GeminiError(`Gemini (${model}) error: ${msg.slice(0, 300)}`, e?.status, quota);
 }
@@ -41,6 +41,8 @@ async function generateJson<T>(opts: {
   schema: Record<string, unknown>;
   validator: z.ZodType<T>;
   temperature?: number;
+  /** Hard deadline so a slow model can never hang a request (default 45 s). */
+  timeoutMs?: number;
 }): Promise<T> {
   let text: string | undefined;
   try {
@@ -52,6 +54,7 @@ async function generateJson<T>(opts: {
         responseMimeType: "application/json",
         responseJsonSchema: opts.schema,
         temperature: opts.temperature ?? 0.2,
+        abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 45_000),
       },
     });
     text = res.text;
@@ -143,6 +146,7 @@ export async function extractCvProfile(cvText: string): Promise<CvProfileData> {
     parts: [{ text: `Extract the candidate profile from this CV.\n\n<<<CV\n${cvText.slice(0, 15000)}\nCV>>>` }],
     schema: PROFILE_SCHEMA,
     validator: profileValidator,
+    timeoutMs: 60_000,
   });
 }
 
@@ -161,6 +165,7 @@ export async function transcribePdf(base64: string): Promise<string> {
           ],
         },
       ],
+      config: { abortSignal: AbortSignal.timeout(60_000) },
     });
     return res.text ?? "";
   } catch (err) {
@@ -253,6 +258,7 @@ export async function scoreJobsWithGemini(
     ],
     schema: SCORE_SCHEMA,
     validator: scoreValidator,
+    timeoutMs: 45_000,
   });
 
   const byId = new Map(data.results.map((r) => [r.jobId.trim(), r]));
@@ -352,6 +358,8 @@ export async function generateApplicationPack(input: {
       schema: PACK_SCHEMA,
       validator: packValidator,
       temperature: 0.6,
+      // Two attempts (writing model, then scoring model) must fit in the 120 s route limit.
+      timeoutMs: 50_000,
     }),
   );
 }
