@@ -1,3 +1,30 @@
+# Verification of public production access ? 27 November 2026
+
+Production: https://job-hunter-agent-for-satine-liotaud.vercel.app
+Deployed application commit: 0d05c1afeb852ca96d775784ab47adcc2d1a6bd2
+Vercel deployment: dpl_C6wixXUGR6Tpy1ZbaVGdkwJ2fzVP (READY)
+
+- TypeScript, ESLint, 74 unit/integration tests, and production build passed.
+- Fresh Edge context with no cookies, account or protection bypass: all six sections returned HTTP 200 without a login redirect.
+- 30 real offers returned; a real offer detail and original source link verified.
+- Public CV and application API responses contain no owner data; matching, shortlist, contact email and upstream error details are removed.
+- Public writes, AI, upload, sync, Gmail and letter access refused; machine endpoints require bearer authentication.
+- Owner unlock, signed httpOnly secure cookie, private extension controls, cross-origin rejection, separate visitor context and logout verified on production. No personal records changed.
+- Mobile viewport passed; no browser JavaScript errors; desktop visual inspection passed.
+- Supabase RLS is enabled on all application tables and the new quota table; quota migration applied without changing existing offers.
+- Two active Vercel cron definitions verified: 06:00 and 15:00 UTC. Authenticated pipeline invocation confirmed France Travail authorization error and explicit Apify skip; duplicate slot invocation skipped atomically.
+- Vercel runtime error query for this deployment returned no errors during verification.
+- Configured secret values and private file paths were checked before publishing; none included in the commit.
+
+Blocked external features: France Travail rejects credentials; APIFY_API_TOKEN is absent and source authorization is required; Gmail OAuth is not configured. No CV is currently uploaded, so personal matching requires the owner's CV. Apify fixtures are tests only; no live Apify results are claimed. No paid subscription was created.
+
+Reproduce public checks: BASE_URL=<production-origin> node scripts/verify-public.mjs
+Reproduce private checks: BASE_URL=<production-origin> node scripts/verify-owner.mjs (reads the existing local owner key; never prints it).
+
+---
+
+Previous verification notes (historical, before public access changes):
+
 # Test report
 
 Last run: **27 November 2026**, on Windows 11 with Node 24 and Next.js 16.4.6.
