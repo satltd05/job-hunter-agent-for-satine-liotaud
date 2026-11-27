@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { RescoreButtons } from "@/components/sync/RescoreButtons";
 import { RunFranceTravailButton } from "@/components/sync/RunFranceTravailButton";
-import { SyncSummary } from "@/components/sync/SyncSummary";
+import { isFranceTravailAuthBlocked, SyncSummary } from "@/components/sync/SyncSummary";
 import { Panel, PanelHeader, PageHeader, Pill, Skeleton, SourceBadge, StatusDot } from "@/components/ui";
 import { features } from "@/lib/config";
 import { getRepo } from "@/lib/db";
@@ -55,7 +55,15 @@ async function SyncData() {
           <PanelHeader
             title="Cloud: France Travail API"
             description={`Official “Offres d'emploi v2” API with OAuth2. Vercel Cron runs it twice a day, around ${scheduleLabel()} Paris time, without your computer.`}
-            action={features.franceTravail ? <Pill tone="mint">Configured</Pill> : <Pill>Needs credentials</Pill>}
+            action={
+              isFranceTravailAuthBlocked(lastRunBySource(runs).france_travail) ? (
+                <Pill tone="amber">Awaiting authorization</Pill>
+              ) : features.franceTravail ? (
+                <Pill tone="mint">Configured</Pill>
+              ) : (
+                <Pill>Needs credentials</Pill>
+              )
+            }
           />
           <div className="mt-5">
             <RunFranceTravailButton configured={features.franceTravail} />

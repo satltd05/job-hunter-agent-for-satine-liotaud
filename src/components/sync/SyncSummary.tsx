@@ -11,6 +11,11 @@ function runState(run: SyncRun | undefined): "ok" | "warn" | "error" | "off" {
   return "error";
 }
 
+/** True when the last France Travail run failed at the OAuth step (credentials not authorized). */
+export function isFranceTravailAuthBlocked(run: SyncRun | undefined): boolean {
+  return Boolean(run && run.status === "error" && /authentication failed|invalid_client/i.test(run.message ?? ""));
+}
+
 /** Cloud vs browser collection, side by side, with what each requires. */
 export function SyncSummary({
   lastBySource,
@@ -20,6 +25,7 @@ export function SyncSummary({
   franceTravailConfigured: boolean;
 }) {
   const ft = lastBySource.france_travail;
+  const ftBlocked = isFranceTravailAuthBlocked(ft);
   const next = nextCloudRun();
   return (
     <div className="grid gap-3">
@@ -33,17 +39,25 @@ export function SyncSummary({
         </div>
         <div className="mt-3 flex items-center justify-between gap-3 text-sm">
           <span className="flex items-center gap-2 text-mist">
-            <StatusDot state={franceTravailConfigured ? runState(ft) : "off"} />
+            <StatusDot state={ftBlocked ? "warn" : franceTravailConfigured ? runState(ft) : "off"} />
             France Travail API
           </span>
           <span className="text-right text-xs text-fog tabular">
-            {franceTravailConfigured
-              ? ft
-                ? `Last run ${timeAgo(ft.startedAt)}, ${ft.found} offers`
-                : "No run yet"
-              : "Credentials missing"}
+            {ftBlocked
+              ? "Awaiting France Travail authorization"
+              : franceTravailConfigured
+                ? ft
+                  ? `Last run ${timeAgo(ft.startedAt)}, ${ft.found} offers`
+                  : "No run yet"
+                : "Credentials missing"}
           </span>
         </div>
+        {ftBlocked ? (
+          <p className="mt-2 text-xs text-amber">
+            Integration implemented and scheduled, but France Travail has not authorized this application yet (its login
+            server rejects the credentials). The scheduled runs keep trying and will collect offers once access is granted.
+          </p>
+        ) : null}
         <p className="mt-2 text-xs text-dim">
           Runs on Vercel even when your computer is off. Next run around {formatDateTime(next.toISOString())}.
         </p>

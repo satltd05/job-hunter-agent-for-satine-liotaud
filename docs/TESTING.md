@@ -7,7 +7,7 @@ Last run: **27 November 2026**, on Windows 11 with Node 24 and Next.js 16.4.6.
 | Area | Result | How it was tested | Needs credentials / external service? |
 |---|---|---|---|
 | Type-check, lint | ✅ Pass | `npm run typecheck`, `npm run lint` | No |
-| Unit tests | ✅ 62 / 62 pass | `npm test` (vitest), see below | No (external APIs mocked) |
+| Unit tests | ✅ 64 / 64 pass | `npm test` (vitest), see below | No (external APIs mocked) |
 | Production build | ✅ Pass | `npm run build`: every page partially prerendered, APIs dynamic | No |
 | Dashboard pages | ✅ Works | Production server, checked in a browser at 1440 px and 390 px | No |
 | Sample data load / remove | ✅ Works | API end-to-end | No |
@@ -19,13 +19,15 @@ Last run: **27 November 2026**, on Windows 11 with Node 24 and Next.js 16.4.6.
 | Extension on Welcome to the Jungle | ⚠️ Fixtures only | WTTJ requires a logged-in session to show results | Your WTTJ account |
 | Extension popup UI (buttons, settings) | ⚠️ Manual | Load unpacked in Chrome; extraction and ingest underneath are tested | Chrome |
 | Password protection, locked deployment, cron secret | ✅ Works | 3 production servers (open / protected / simulated Vercel without password) | No |
-| France Travail API | 🔑 Not run live | Client unit-tested against the documented API with mocked HTTP (token, 200/206/204, errors) | France Travail credentials |
-| Vercel Cron | 🔑 Not run live | Endpoint authentication tested locally | Vercel deployment + `CRON_SECRET` |
-| Gemini scoring, CV parsing, letters | 🔑 Not run live | Request shape, JSON-schema parsing, score clamping, quota handling and model fallback unit-tested with a mocked SDK | `GEMINI_API_KEY` |
+| France Travail API | ❌ Blocked externally | Real credentials sent to the official token endpoint from a local machine and from production: France Travail answers `invalid_client` / "Client authentication failed" (credential format checked: `PAR_` ID, 64-character secret, no stray characters). The client logic is unit-tested with simulated responses only | Authorization of the application by France Travail |
+| Vercel Cron | ✅ Registered and callable | `vercel crons ls` lists both jobs (06:00 and 15:00 UTC). On production a wrong secret gets 401; the real secret runs the job and the run is stored in Supabase (it then stops at the France Travail authorization) | — |
+| Gemini scoring, CV parsing, letters | ✅ Real API | With the real key, on an identical build (fictional test CV): profile extracted; 10 real HelloWork offers scored 2–9/10 with explanations; 256-word French letter + 4 CV suggestions in 21 s with `gemini-3.6-flash`. Production is configured with the same key and scores the offers once the owner's CV is uploaded | — |
 | Gmail drafts / sending | 🔑 Not run live | MIME building, attachments and the whole approval guard unit-tested with a mocked Gmail client | Google OAuth client |
-| Supabase storage | 🔑 Not run live | Same interface as the tested file storage; all 63 column mappings checked against `schema.sql` | Supabase project |
+| Supabase storage | ✅ Real service | Schema created in the free project; a setting saved through the production site was read back directly from Supabase; 30 real offers and the run history are stored; the public key cannot read or insert (row-level security, no policy) | — |
+| Production deployment | ✅ Real service | https://job-hunter-agent-for-satine-liotaud.vercel.app: anonymous → redirect to sign-in, API 401 without a session, sign-in works, status reports Supabase + Gemini + cron secret | — |
+| Browser offers in production | ✅ Real data | 30 real HelloWork offers (6 full descriptions) sent to production with the extension's exact payload and token; the old `local-dev` token is refused (401) | — |
 
-✅ verified · ⚠️ partially verifiable · 🔑 needs your credentials (see [DEPLOYMENT.md](DEPLOYMENT.md), step 8 for the smoke test)
+✅ verified · ⚠️ partially verifiable · ❌ blocked by an external service · 🔑 not configured (needs credentials)
 
 ## Unit tests (`npm test`)
 
@@ -44,6 +46,7 @@ Last run: **27 November 2026**, on Windows 11 with Node 24 and Next.js 16.4.6.
 - **Real-site layouts:** HelloWork titles included the company name, and Meteojob merged location, contract and salary into one field. The fix uses the browser's layout-aware `innerText`, plus HelloWork's `title` attribute. Re-checked on the live sites.
 - **Headline detection:** the keyword heuristic picked a contact line ("Paris – email…") as the CV headline, which leaked into template letters. Fixed, with a regression test added.
 - **Mobile layout:** truncated text widened single-column grids beyond the screen. Fixed with explicit `minmax(0,1fr)` tracks.
+- **Gemini reliability (found live):** `gemini-3.8-flash` answered 503 "high demand" on the free tier, and one call hung for minutes. Every Gemini call now has a deadline, temporary overloads are retried once, and letters use `gemini-3.6-flash` (falls back to `gemini-3.5-flash-lite`).
 - **Misleading status:** the overview showed "last cloud sync" even when that run had failed. It now shows the last *successful* sync, or that France Travail isn't connected.
 
 ## Re-running the end-to-end checks

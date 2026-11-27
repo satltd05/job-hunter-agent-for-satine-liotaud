@@ -70,25 +70,42 @@ Data is stored in `.data/db.json` (git-ignored). To turn on the real integration
 
 Full setup, step by step: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
-## Feature status
+## Live deployment
 
-Tested on 27 Nov 2026. Details and how to re-run everything: **[docs/TESTING.md](docs/TESTING.md)**.
+- **Application:** https://job-hunter-agent-for-satine-liotaud.vercel.app (password-protected)
+- **Source code:** https://github.com/satltd05/job-hunter-agent-for-satine-liotaud
+
+## Feature status (27 Nov 2026)
+
+Every row says how it was verified. Details: **[docs/TESTING.md](docs/TESTING.md)**.
+
+**Working, verified with the real services**
+
+| Feature | Evidence |
+|---|---|
+| Public deployment on Vercel, password protection | Anonymous visitors are redirected to sign-in; the API answers 401 without a session; sign-in works |
+| Supabase database | Data written through the live site was read back from Supabase; row-level security blocks the public key |
+| Chrome extension extraction | The extractor returned every offer on the live HelloWork (30), Meteojob (20) and Indeed (16) result pages, and full descriptions on offer pages |
+| Browser offers in production | **30 real HelloWork offers** (6 with full descriptions) stored in production through the extension's ingest endpoint and token. No sample data in production |
+| Gemini (real API) | CV profile extraction, 1–10 scoring of the real HelloWork offers with explanations and skills, and a 256-word French cover letter with CV suggestions. Verified on an identical build with a fictional test CV; production scores the offers once the owner's CV is uploaded |
+| Cover letter PDF download | Generated and downloaded (`application/pdf`) |
+| Twice-daily schedule (Vercel Cron) | Two jobs registered (06:00 and 15:00 UTC). The endpoint refuses a wrong secret, runs with the right one, and records the run in Supabase |
+| GitHub CI | GitHub Actions runs type-check, lint, 64 unit tests and the build on every push |
+
+**Implemented, but blocked or not configured (external)**
 
 | Feature | Status |
 |---|---|
-| Dashboard, filters, pipeline, sync page, settings | ✅ Works with no credentials (production build, checked on desktop and mobile) |
-| Sample data (clearly labelled, cannot be emailed) | ✅ Works |
-| CV upload: PDF and Word (.docx) | ✅ Works; Gemini profile extraction needs `GEMINI_API_KEY` |
-| Fit score 1–10 with explanation, matching and missing skills | ✅ Heuristic works offline · 🔑 Gemini scoring needs a key (logic unit-tested with a mocked API) |
-| Cover letter (FR/EN), CV suggestions, letter PDF | ✅ Template works offline · 🔑 Gemini version needs a key |
-| Chrome extension extraction | ✅ Verified on the live HelloWork, Meteojob and Indeed sites (lists and offer pages) · ⚠️ Welcome to the Jungle needs your logged-in session, so it was verified on recorded page structures only |
-| Extension → dashboard (`/api/ingest`) | ✅ Works (tested with the extension's exact payload) |
-| France Travail API + twice-daily cron | 🔑 Needs credentials and a Vercel deployment (client tested against the documented API with mocks) |
-| Gmail drafts + approval-gated sending | 🔑 Needs a Google OAuth client (approval guard unit-tested; not sent live) |
-| Supabase storage | 🔑 Needs a Supabase project (schema and mappings checked; run a smoke test after setup) |
-| Password protection, locked deployment, cron and extension secrets | ✅ Tested |
+| France Travail *Offres d'emploi v2* API | Code, OAuth2 flow and schedule are deployed with credentials, but France Travail's server rejects them (`invalid_client`: the application isn't authorized yet). The dashboard shows "Awaiting authorization"; the scheduled runs keep trying and will collect offers once access is granted |
+| Gmail drafts and approval-gated sending | Not configured (no Google OAuth client). Letters are downloaded as PDF instead |
+| Welcome to the Jungle extraction | Requires the owner's logged-in WTTJ session; verified on recorded page structures only |
 
-✅ verified here · 🔑 needs your credentials or an external service · ⚠️ partially verifiable
+**Tested with simulated responses only (unit tests, no live call)**
+
+| Feature | What is covered |
+|---|---|
+| France Travail client | Token request, search parameters, 200/206/204 handling, offer mapping, errors |
+| Gmail | Message building, attachments, and the approval guard (refuses without approval, after edits, or for sample data) |
 
 ## Project layout
 
@@ -99,7 +116,7 @@ src/lib/               integrations (france-travail, gemini, gmail), scoring, st
 src/proxy.ts           password protection (Next.js 16 proxy)
 extension/             Chrome extension (Manifest V3, no build step)
 supabase/schema.sql    database schema (row-level security on, no public access)
-tests/                 vitest unit tests (62)
+tests/                 vitest unit tests (64)
 docs/                  deployment, testing, demo script
 ```
 

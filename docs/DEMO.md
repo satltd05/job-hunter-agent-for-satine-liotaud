@@ -1,62 +1,53 @@
 # Demo script (about 6 minutes)
 
-A walkthrough that covers the five evaluation criteria in order. Prepare it once the day before (see "Before the demo").
+- **Live application:** https://job-hunter-agent-for-satine-liotaud.vercel.app (password: `APP_PASSWORD` in your private `.env.local`)
+- **Source code:** https://github.com/satltd05/job-hunter-agent-for-satine-liotaud
 
-## Before the demo
+## Before the demo (10 minutes, once)
 
-- [ ] Dashboard deployed and signed in (or `npm run dev` locally).
-- [ ] Your real CV uploaded (**My CV**).
-- [ ] At least one France Travail sync done (**Sync status → Run France Travail sync now**), so real offers are there.
-- [ ] Chrome extension installed and connected (**Test connection** says "Connected").
-- [ ] A HelloWork or Indeed results tab open for your keywords.
-- [ ] Optional: **Settings → Load sample data**, if you want guaranteed variety. Every sample offer shows a "Sample data" badge; say so.
-- [ ] Gmail connected, and a recipient you control for the draft (for example your own address).
+- [ ] Sign in to the live application.
+- [ ] **My CV**: upload your CV (PDF or Word). Gemini reads it, then scores the 30 real HelloWork offers in the background (about a minute). Refresh **Jobs** to see the scores.
+- [ ] Open the best-scored offer → **Start application** → **Generate** (French), so a Gemini letter is ready to show.
+- [ ] Chrome: `chrome://extensions` → Developer mode → **Load unpacked** → the project's `extension` folder. In the popup → **Connection**: Dashboard URL `https://job-hunter-agent-for-satine-liotaud.vercel.app`, and the token from the dashboard (**Settings → Chrome extension**) → **Save** → **Test connection**.
+- [ ] Open a HelloWork results tab, for example https://www.hellowork.com/fr-fr/emploi/recherche.html?k=marketing&l=Paris
 
 ## 1. Dashboard design (1 min)
 
-Open the **Overview**:
+- **Overview:** the fit dial on the best match, with its explanation and the skills you already have. The score distribution and offers per source.
+- **Jobs:** filter by source, contract and minimum score; search a skill. Every offer shows where it came from ("Chrome extension").
+- Mention: the production data is real (30 HelloWork offers), with no sample data.
 
-- The "Best match right now" panel: the fit dial (1–10), the reasons, and the skills you already have.
-- The two collection pipelines on the right: **cloud** (France Travail, automatic) vs **browser** (Chrome extension, needs Chrome open).
-- The score distribution and offers per source.
-- **Jobs**: filter by source, contract, minimum score, status; search a skill.
+## 2. Chrome extension (1.5 min)
 
-## 2. France Travail integration (1 min)
+- In the HelloWork tab: extension icon → **Scan this page** → preview → **Send to dashboard**.
+- Open one offer and scan again: the full description is added.
+- **Sync status**: the browser runs appear, labelled "Extension scan".
+- Key point: it only reads pages you opened yourself, only when you click, never bypasses CAPTCHAs, and needs Chrome open. This is why it is separate from the cloud pipeline.
 
-**Sync status**:
+## 3. France Travail integration (1 min)
 
-- The official *Offres d'emploi v2* API with OAuth2 (client credentials), scheduled by Vercel Cron at 07:00 and 16:00 Paris time, even with the laptop off.
-- Click **Run France Travail sync now**. The run appears in the history with offers found, new and scored.
-- Show **Settings → Search preferences**: keywords, departments and contract types drive the API query.
-
-## 3. Browser extension (1.5 min)
-
-In the HelloWork/Indeed tab, click the extension icon:
-
-- **Scan this page** → preview of the offers found → **Send to dashboard**.
-- Open one offer page and scan again: the full description is added, and the score is recomputed with more detail.
-- Back in **Sync status**, the browser run is listed.
-- Key point: it only reads pages you opened yourself when you click, never bypasses CAPTCHAs, and stops on security checks.
+- **Sync status → Cloud: France Travail API**: the official *Offres d'emploi v2* API with OAuth2, scheduled by Vercel Cron at 07:00 and 16:00 Paris (06:00 and 15:00 UTC) without the laptop.
+- Show the **"Awaiting authorization"** label and the run history: the integration is deployed and runs on schedule, but France Travail has not yet authorized the application's credentials (`invalid_client`). Once access is granted, offers flow in with no code change.
+- Optionally show the code: `src/lib/france-travail.ts`, `vercel.json`.
 
 ## 4. Gemini AI (1.5 min)
 
-Open a well-scored offer (**Jobs → best fit first**):
-
-- **Fit with your CV**: score, explanation, skills you have and skills missing, with a "Gemini" badge.
 - **My CV**: the profile Gemini extracted (skills, tools, languages, credible target roles).
-- **Start application → Generate** (French or English): tailored cover letter, application email and concrete CV suggestions for this offer.
-- **PDF**: download the letter, ready for the site's application form.
+- Open a well-scored offer: the 1–10 score, the explanation, and the skills you have vs. the missing ones, with a "Gemini" badge.
+- Compare with a low score (a senior role) to show the scoring is calibrated.
+- **Application assistant**: the tailored cover letter and the concrete CV suggestions. Click **PDF** to download the letter, ready for the site's application form.
+- Gmail is not configured; the approval-gated Gmail flow exists in the code and its safety rules are unit-tested.
 
-## 5. Gmail with approval, GitHub & Vercel (1 min)
+## 5. GitHub and Vercel deployment (1 min)
 
-- **Save as Gmail draft**: show the draft in Gmail. Nothing has been sent.
-- **Review and send**: the approval dialog. Nothing leaves without the checkbox, and the server re-checks the reviewed content.
-- Show the GitHub repository (CI badge/Actions), `vercel.json` (cron) and the Vercel project (Cron Jobs tab).
+- GitHub repository: the code, README, docs and the **Actions** tab (CI: type-check, lint, 64 tests, build on every push).
+- Vercel: the production URL; anonymous access is redirected to sign-in. The two daily cron jobs are declared in `vercel.json`.
+- Data lives in Supabase (free plan), so the application works without your computer.
 
 ## If something fails live
 
 | Problem | Say / do |
 |---|---|
-| Gemini quota reached | Scores fall back to a labelled "Heuristic estimate"; quota resets daily |
-| A job site changed its layout | Show another site; extraction is unit-tested and selectors are isolated in `extractors.js` |
-| No network | Use local mode with sample data: everything except the external APIs works offline |
+| Gemini busy (503) or quota reached | The app retries once, then uses a clearly labelled "Heuristic estimate" or template; quotas reset daily |
+| A job site changed its layout | Scan another of the three verified sites (HelloWork, Meteojob, Indeed) |
+| No internet | Show the GitHub code and this test report instead: [TESTING.md](TESTING.md) |
