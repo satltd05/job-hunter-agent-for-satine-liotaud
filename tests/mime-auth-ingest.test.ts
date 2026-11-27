@@ -90,6 +90,11 @@ describe("auth", () => {
     expect(safeNextPath("https://evil.com")).toBe("/");
     expect(safeNextPath("/%2F%2Fevil.com")).toBe("/%2F%2Fevil.com");
     expect(safeNextPath("/\tjobs")).toBe("/");
+    // Dot segments that normalise into a protocol-relative URL
+    expect(safeNextPath("/.//evil.com")).toBe("/");
+    expect(safeNextPath("/a/..//evil.com")).toBe("/");
+    expect(safeNextPath("/%2e//evil.com")).toBe("/");
+    expect(safeNextPath("/jobs/../cv")).toBe("/cv");
     expect(safeNextPath(undefined)).toBe("/");
   });
 

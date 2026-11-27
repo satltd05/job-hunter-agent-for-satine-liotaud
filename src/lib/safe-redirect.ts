@@ -12,7 +12,11 @@ export function safeNextPath(next: string | null | undefined): string {
     const base = "http://same-origin.invalid";
     const url = new URL(next, base);
     if (url.origin !== base) return "/";
-    return `${url.pathname}${url.search}${url.hash}` || "/";
+    // Re-check AFTER normalisation: dot segments can collapse "/.//evil.com"
+    // into the protocol-relative "//evil.com".
+    const out = `${url.pathname}${url.search}${url.hash}`;
+    if (!out.startsWith("/") || out.startsWith("//") || out.startsWith("/\\")) return "/";
+    return out;
   } catch {
     return "/";
   }
