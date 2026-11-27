@@ -120,3 +120,25 @@ describe("Gemini application pack", () => {
     expect(generateContent.mock.calls[1][0].contents[0].parts[0].text).toMatch(/never invent experience/);
   });
 });
+
+describe("Gemini overload retry", () => {
+  it("retries once after a temporary 503, but not after other errors", async () => {
+    const g = await loadGemini();
+    let calls = 0;
+    const flaky = async () => {
+      calls++;
+      if (calls === 1) throw Object.assign(new Error("This model is currently experiencing high demand"), { status: 503 });
+      return "ok";
+    };
+    expect(await g.retryIfOverloaded(flaky, 0)).toBe("ok");
+    expect(calls).toBe(2);
+    let other = 0;
+    await expect(
+      g.retryIfOverloaded(async () => {
+        other++;
+        throw Object.assign(new Error("quota"), { status: 429 });
+      }, 0),
+    ).rejects.toThrow("quota");
+    expect(other).toBe(1);
+  });
+});

@@ -46,7 +46,7 @@ async function generateJson<T>(opts: {
 }): Promise<T> {
   let text: string | undefined;
   try {
-    const res = await ai().models.generateContent({
+    const res = await retryIfOverloaded(() => ai().models.generateContent({
       model: opts.model,
       contents: [{ role: "user", parts: opts.parts }],
       config: {
@@ -56,7 +56,7 @@ async function generateJson<T>(opts: {
         temperature: opts.temperature ?? 0.2,
         abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 45_000),
       },
-    });
+    }));
     text = res.text;
   } catch (err) {
     throw wrapError(err, opts.model);
@@ -73,6 +73,22 @@ async function generateJson<T>(opts: {
     throw new GeminiError(`Gemini (${opts.model}) response did not match the schema: ${parsed.error.issues[0]?.message}`);
   }
   return parsed.data;
+}
+
+function isOverloaded(err: unknown): boolean {
+  const e = err as { status?: number; message?: string };
+  return e?.status === 503 || /UNAVAILABLE|high demand|overloaded/i.test(e?.message ?? "");
+}
+
+/** Free-tier models sometimes answer 503 "high demand" for a few seconds: retry once. */
+export async function retryIfOverloaded<T>(call: () => Promise<T>, delayMs = 2000): Promise<T> {
+  try {
+    return await call();
+  } catch (err) {
+    if (!isOverloaded(err)) throw err;
+    await new Promise((r) => setTimeout(r, delayMs));
+    return call();
+  }
 }
 
 /** Try the preferred model, then fall back to the scoring model once. */

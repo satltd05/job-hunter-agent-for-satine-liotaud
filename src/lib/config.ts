@@ -46,7 +46,7 @@ export const config = {
     /** Fast, free-tier friendly model used for batch scoring and CV parsing. */
     scoringModel: env("GEMINI_MODEL") ?? "gemini-3.5-flash-lite",
     /** Higher quality model for cover letters (falls back to scoringModel on error). */
-    writingModel: env("GEMINI_WRITING_MODEL") ?? "gemini-3.8-flash",
+    writingModel: env("GEMINI_WRITING_MODEL") ?? "gemini-3.6-flash",
   },
 
   google: {

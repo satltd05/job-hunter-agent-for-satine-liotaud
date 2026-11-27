@@ -56,7 +56,7 @@ The app uses the client-credentials flow with scope `api_offresdemploiv2 o2dsoff
 2. Add it as `GEMINI_API_KEY` in Vercel and redeploy.
 3. Upload your CV again (**My CV**) so the profile is extracted by Gemini, then use **Re-score everything**.
 
-Default models: `gemini-3.5-flash-lite` for scoring (generous free quota) and `gemini-3.8-flash` for cover letters, which falls back to the scoring model if needed. Free-tier limits are per project and change over time; see your limits at [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit). When the quota runs out, scoring pauses and resumes on the next sync.
+Default models: `gemini-3.5-flash-lite` for scoring (generous free quota) and `gemini-3.6-flash` for cover letters, which falls back to the scoring model if needed. A request that gets a temporary "high demand" (503) answer is retried once automatically. Free-tier limits are per project and change over time; see your limits at [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit). When the quota runs out, scoring pauses and resumes on the next sync.
 
 ## 6. Gmail (drafts and approved sending)
 
