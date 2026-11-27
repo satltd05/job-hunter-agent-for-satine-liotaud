@@ -1,3 +1,4 @@
+import { withWorkspace } from "@/lib/workspace";
 import { ownerGuard } from "@/lib/viewer";
 import { connection } from "next/server";
 import { buildLetterPdf } from "@/lib/applications";
@@ -5,7 +6,7 @@ import { getRepo } from "@/lib/db";
 import { fail, HttpError } from "@/lib/http";
 
 /** Download the cover letter as a PDF (to upload on job-site application forms). */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await ownerGuard(_req);
   if (denied) return denied;
   await connection();
@@ -25,3 +26,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return fail(err);
   }
 }
+
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) { return withWorkspace(() => handleGET(req, ctx)); }

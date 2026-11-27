@@ -1,3 +1,4 @@
+import { withWorkspace } from "@/lib/workspace";
 import { getReadRepo } from "@/lib/public-repo";
 import { ownerGuard } from "@/lib/viewer";
 import { connection } from "next/server";
@@ -5,7 +6,7 @@ import { getRepo } from "@/lib/db";
 import { fail, ok, readJson } from "@/lib/http";
 import { getSearchPrefs, SEARCH_PREFS_KEY, searchPrefsSchema } from "@/lib/settings";
 
-export async function GET() {
+async function handleGET() {
   await connection();
   try {
     return ok({ prefs: await getSearchPrefs((await getReadRepo())) });
@@ -14,7 +15,7 @@ export async function GET() {
   }
 }
 
-export async function PUT(req: Request) {
+async function handlePUT(req: Request) {
   const denied = await ownerGuard(req);
   if (denied) return denied;
   try {
@@ -25,3 +26,7 @@ export async function PUT(req: Request) {
     return fail(err);
   }
 }
+
+export async function GET() { return withWorkspace(() => handleGET()); }
+
+export async function PUT(req: Request) { return withWorkspace(() => handlePUT(req)); }

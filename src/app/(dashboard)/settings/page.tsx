@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { SearchPrefsForm } from "@/components/settings/SearchPrefsForm";
-import { CopyField, GmailControls, LogoutButton, SampleDataControls, OwnerUnlock } from "@/components/settings/SettingsControls";
+import { CopyField, GmailControls, LogoutButton, SampleDataControls } from "@/components/settings/SettingsControls";
 import { Panel, PanelHeader, PageHeader, Pill, Skeleton, StatusDot } from "@/components/ui";
 import { getIngestToken } from "@/lib/auth";
 import { getReadRepo } from "@/lib/public-repo";
@@ -75,7 +75,7 @@ async function SettingsData({ searchParams }: { searchParams: Promise<Record<str
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-      {!owner && status.auth.ownerModeAvailable ? <OwnerUnlock /> : null}
+
       <div className="space-y-4">
         <Panel className="p-6">
           <PanelHeader title="Search preferences" description="Used by the France Travail sync and by the extension's “Open my searches” button." />

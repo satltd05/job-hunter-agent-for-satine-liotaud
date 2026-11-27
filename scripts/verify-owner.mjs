@@ -33,7 +33,7 @@ try {
   assert.equal(invalid.status(), 401);
   assert.equal((await visitor.request.get(base + "/api/owner/unlock")).status(), 405);
   assert.equal((await owner.request.post(base + "/api/owner/leave")).status(), 200);
-  assert.equal((await owner.request.post(base + "/api/scoring/run")).status(), 403);
+  assert.equal((await (await owner.request.get(base + "/api/cv")).json()).cv, null);
   await visitor.close(); await owner.close();
   console.log("PASS owner unlock, signed private cookie, private controls, cross-origin protection, browser isolation and logout; no personal data modified");
 } finally { await browser.close(); }

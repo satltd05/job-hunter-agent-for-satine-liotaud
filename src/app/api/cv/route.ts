@@ -1,3 +1,5 @@
+import { workspaceContext } from "@/lib/workspace-context";
+import { withWorkspace } from "@/lib/workspace";
 import { getReadRepo } from "@/lib/public-repo";
 import { ownerGuard } from "@/lib/viewer";
 import { after, connection } from "next/server";
@@ -12,7 +14,7 @@ import type { CvProfileData, ScoreMethod } from "@/lib/types";
 
 export const maxDuration = 120;
 
-export async function GET() {
+async function handleGET() {
   await connection();
   try {
     const cv = await (await getReadRepo()).getActiveCv();
@@ -25,7 +27,7 @@ export async function GET() {
   }
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const denied = await ownerGuard(req);
   if (denied) return denied;
   try {
@@ -83,7 +85,9 @@ export async function POST(req: Request) {
 
     // Scores were computed against the previous CV: recompute them.
     const cleared = await repo.clearAllScores();
-    after(() => scorePending({ limit: 40, timeBudgetMs: 100_000 }).catch((e) => console.error("scoring after CV upload", e)));
+    const scope = workspaceContext.getStore();
+    const scoring = () => scorePending({ limit: scope ? 10 : 40, timeBudgetMs: 100_000 }).catch(() => undefined);
+    after(() => scope ? workspaceContext.run(scope, scoring) : scoring());
 
     const { rawText: _t, ...rest } = cv;
     void _t;
@@ -92,3 +96,7 @@ export async function POST(req: Request) {
     return fail(err);
   }
 }
+
+export async function GET() { return withWorkspace(() => handleGET()); }
+
+export async function POST(req: Request) { return withWorkspace(() => handlePOST(req)); }

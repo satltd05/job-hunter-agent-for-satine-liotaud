@@ -1,7 +1,7 @@
+import { resolveWorkspace } from "./workspace";
+import { workspaceContext } from "./workspace-context";
 import "server-only";
 import type { Repo } from "./db/repo";
-import { getRepo } from "./db";
-import { isOwner } from "./viewer";
 import { publicJob, publicRun } from "./visibility";
 
 /** A request-scoped read boundary. Never expose the owner's personal workspace. */
@@ -30,7 +30,5 @@ export function publicRepo(repo: Repo): Repo {
 }
 
 export async function getReadRepo(): Promise<Repo> {
-  const owner = await isOwner();
-  const repo = getRepo();
-  return owner ? repo : publicRepo(repo);
+  return workspaceContext.getStore()?.repo ?? (await resolveWorkspace()).repo;
 }

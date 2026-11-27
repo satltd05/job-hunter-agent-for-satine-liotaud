@@ -1,3 +1,4 @@
+import { withWorkspace } from "@/lib/workspace";
 import { getReadRepo } from "@/lib/public-repo";
 import { ownerGuard } from "@/lib/viewer";
 import { connection } from "next/server";
@@ -5,7 +6,7 @@ import { z } from "zod";
 import { ensureApplication } from "@/lib/applications";
 import { fail, ok, readJson } from "@/lib/http";
 
-export async function GET() {
+async function handleGET() {
   await connection();
   try {
     return ok({ applications: await (await getReadRepo()).listApplications() });
@@ -16,7 +17,7 @@ export async function GET() {
 
 const schema = z.object({ jobId: z.string().min(1) });
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const denied = await ownerGuard(req);
   if (denied) return denied;
   try {
@@ -27,3 +28,7 @@ export async function POST(req: Request) {
     return fail(err);
   }
 }
+
+export async function GET() { return withWorkspace(() => handleGET()); }
+
+export async function POST(req: Request) { return withWorkspace(() => handlePOST(req)); }

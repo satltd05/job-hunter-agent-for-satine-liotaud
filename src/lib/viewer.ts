@@ -1,3 +1,4 @@
+import { workspaceContext } from "./workspace-context";
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { isOwnerSession, SESSION_COOKIE } from "./auth";
@@ -21,6 +22,6 @@ export async function ownerGuard(req?: Request, oauthCallback = false): Promise<
       return NextResponse.json({ error: "Cross-origin action refused" }, { status: 403 });
     }
   }
-  if (await isOwner()) return null;
+  if (workspaceContext.getStore()?.guestId || await isOwner()) return null;
   return NextResponse.json({ error: "This action belongs to the private owner workspace." }, { status: 403 });
 }

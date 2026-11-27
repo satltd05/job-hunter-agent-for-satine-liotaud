@@ -1,3 +1,4 @@
+import { withWorkspace } from "@/lib/workspace";
 import { ownerGuard } from "@/lib/viewer";
 import { z } from "zod";
 import { generateForApplication } from "@/lib/applications";
@@ -7,7 +8,7 @@ export const maxDuration = 180;
 
 const schema = z.object({ language: z.enum(["fr", "en"]).default("fr") });
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await ownerGuard(req);
   if (denied) return denied;
   try {
@@ -19,3 +20,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return fail(err);
   }
 }
+
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) { return withWorkspace(() => handlePOST(req, ctx)); }

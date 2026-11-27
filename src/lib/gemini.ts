@@ -1,3 +1,4 @@
+import { workspaceContext } from "./workspace-context";
 import "server-only";
 import { GoogleGenAI, type Part } from "@google/genai";
 import { z } from "zod";
@@ -18,6 +19,8 @@ export class GeminiError extends Error {
 
 let client: GoogleGenAI | null = null;
 async function boundedGenerate(params: Parameters<GoogleGenAI["models"]["generateContent"]>[0]) {
+  const guest = workspaceContext.getStore()?.guestId;
+  if (guest && !(await consumeQuota(`gemini:guest:${guest}`, 14, 86400))) throw new GeminiError("Your daily Gemini allowance is reached", 429, true);
   const allowed = await consumeQuota("gemini:daily", 80, 86400);
   if (!allowed) throw new GeminiError("Application Gemini daily quota reached", 429, true);
   return ai().models.generateContent(params);

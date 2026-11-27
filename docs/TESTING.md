@@ -1,3 +1,9 @@
+# Anonymous functional access ? 27 November 2026
+
+The existing app now supports anonymous CV upload, actual Gemini extraction and scoring, actual Gemini letter generation, PDF download, application editing and personal preferences. Verified with two isolated browser contexts: the second cannot see the first CV, preferences or applications, and cannot download its letter. All six sections and existing controls render without owner unlock. Signed identities, private Supabase rows with RLS, optimistic concurrency, 24-hour expiry and atomic per-visitor/global AI quotas protect other users. Test fixture CV data is confined to the test session. Run `node scripts/verify-anonymous.mjs` against the chosen BASE_URL.
+
+The reports below describe earlier deployment checks and their historical access policy.
+
 # Verification of public production access ? 27 November 2026
 
 Production: https://job-hunter-agent-for-satine-liotaud.vercel.app

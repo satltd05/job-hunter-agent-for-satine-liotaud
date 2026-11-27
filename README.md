@@ -14,7 +14,7 @@ Built for the *Entrepreneurial Methods – Automation* assignment (ESCE), and us
 
 ## Public access and privacy
 
-The original six-section app is public. Real listings and their source links are visible without an account. CVs, personal matching, applications, Gmail and extension credentials remain in the private owner workspace, unlocked from Settings. Public requests cannot trigger AI usage, syncs, uploads or sends.
+The original six-section app is usable without an account. Each visitor receives a signed, anonymous 24-hour workspace for their CV, Gemini scores, cover letters, PDF downloads, applications and preferences. Real listings are copied into that workspace without owner data. Gemini is capped at 14 calls per visitor and 80 globally per 24 hours; expired workspaces are purged. Gmail and shared cloud collectors remain restricted.
 
 Run `supabase/quotas.sql` once to install atomic quotas (already applied to the linked project). The twice-daily collection route preserves France Travail and also prepares Indeed through Apify; see [docs/APIFY.md](docs/APIFY.md).
 

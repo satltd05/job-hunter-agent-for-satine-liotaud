@@ -1,3 +1,4 @@
+import { withWorkspace } from "@/lib/workspace";
 import { ownerGuard } from "@/lib/viewer";
 import { z } from "zod";
 import { getRepo } from "@/lib/db";
@@ -22,7 +23,7 @@ const patchSchema = z.object({
   notes: z.string().max(5000).nullable().optional(),
 });
 
-export async function PATCH(req: Request, { params }: Ctx) {
+async function handlePATCH(req: Request, { params }: Ctx) {
   const denied = await ownerGuard(req);
   if (denied) return denied;
   try {
@@ -40,3 +41,5 @@ export async function PATCH(req: Request, { params }: Ctx) {
     return fail(err);
   }
 }
+
+export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) { return withWorkspace(() => handlePATCH(req, ctx)); }

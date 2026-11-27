@@ -48,7 +48,7 @@ describe("Access policy", () => {
     for (const path of ["/", "/jobs", "/applications", "/cv", "/sync", "/settings"]) expect(needsOwner(path, "GET")).toBe(false);
     for (const path of ["/api/cv", "/api/settings", "/api/scoring/run", "/api/sync/apify", "/api/applications"]) expect(needsOwner(path, "POST")).toBe(true);
     expect(needsOwner("/api/gmail/connect", "GET")).toBe(true);
-    expect(needsOwner("/api/applications/id/letter", "GET")).toBe(true);
+    expect(needsOwner("/api/applications/id/letter", "GET")).toBe(false);
     expect(needsOwner("/api/ingest-unsafe", "POST")).toBe(true);
     expect(needsOwner("/api/cron/collect", "GET")).toBe(false);
   });

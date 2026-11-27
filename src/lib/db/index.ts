@@ -1,3 +1,4 @@
+import { workspaceContext } from "../workspace-context";
 import "server-only";
 import path from "node:path";
 import { config, features } from "../config";
@@ -9,6 +10,8 @@ let instance: Repo | null = null;
 
 /** Supabase when configured, otherwise a local JSON file (temporary on Vercel). */
 export function getRepo(): Repo {
+  const scoped = workspaceContext.getStore();
+  if (scoped) return scoped.repo;
   if (instance) return instance;
   if (features.supabase) {
     instance = new SupabaseRepo(config.supabase.url!, config.supabase.serviceRoleKey!);

@@ -1,3 +1,4 @@
+import { withWorkspace } from "@/lib/workspace";
 import { ownerGuard } from "@/lib/viewer";
 import { z } from "zod";
 import { getRepo } from "@/lib/db";
@@ -16,7 +17,7 @@ const schema = z.object({
   limit: z.number().int().min(1).max(200).default(40),
 });
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const denied = await ownerGuard(req);
   if (denied) return denied;
   try {
@@ -33,3 +34,5 @@ export async function POST(req: Request) {
     return fail(err);
   }
 }
+
+export async function POST(req: Request) { return withWorkspace(() => handlePOST(req)); }

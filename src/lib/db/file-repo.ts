@@ -15,7 +15,7 @@ import type {
 import type { Repo, UpsertResult } from "./repo";
 import { dedupeInputs, mergeJob, newJobFromInput, sortJobs } from "./merge";
 
-interface FileDb {
+export interface FileDb {
   version: 1;
   jobs: Job[];
   applications: Application[];
@@ -24,7 +24,7 @@ interface FileDb {
   settings: Record<string, unknown>;
 }
 
-const EMPTY: FileDb = { version: 1, jobs: [], applications: [], cvs: [], syncRuns: [], settings: {} };
+export const EMPTY: FileDb = { version: 1, jobs: [], applications: [], cvs: [], syncRuns: [], settings: {} };
 const MAX_SYNC_RUNS = 200;
 
 /**
@@ -58,7 +58,7 @@ export class FileRepo implements Repo {
   }
 
   /** Serialise read-modify-write cycles within this process. */
-  private mutate<T>(fn: (db: FileDb) => T | Promise<T>): Promise<T> {
+  protected mutate<T>(fn: (db: FileDb) => T | Promise<T>): Promise<T> {
     const run = this.queue.then(async () => {
       const db = await this.read();
       const result = await fn(db);
@@ -69,7 +69,7 @@ export class FileRepo implements Repo {
     return run;
   }
 
-  private async snapshot(): Promise<FileDb> {
+  protected async snapshot(): Promise<FileDb> {
     await this.queue;
     return this.read();
   }

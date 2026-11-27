@@ -32,7 +32,7 @@ try {
   assert.deepEqual(await (await api.get(base + "/api/applications")).json(), { applications: [] });
   const status = await (await api.get(base + "/api/status")).json();
   assert.equal(status.gmail.email, null);
-  for (const [method, path] of [["POST", "/api/cv"], ["PUT", "/api/settings"], ["POST", "/api/scoring/run"], ["POST", "/api/sync/france-travail"], ["POST", "/api/applications"], ["PATCH", `/api/jobs/${job.id}`], ["GET", "/api/gmail/connect"], ["GET", `/api/applications/${job.id}/letter`]]) {
+  for (const [method, path] of [["POST", "/api/sync/france-travail"], ["GET", "/api/gmail/connect"]]) {
     assert.equal((await api.fetch(base + path, { method })).status(), 403, path);
   }
   for (const path of ["/api/ingest/config", "/api/cron/france-travail"]) assert.equal((await api.get(base + path)).status(), 401, path);

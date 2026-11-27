@@ -1,10 +1,11 @@
+import { withWorkspace } from "@/lib/workspace";
 import { ownerGuard } from "@/lib/viewer";
 import { fail, HttpError, ok } from "@/lib/http";
 import { scoreOne } from "@/lib/scoring";
 
 export const maxDuration = 60;
 
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await ownerGuard(_req);
   if (denied) return denied;
   try {
@@ -17,3 +18,5 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return fail(err);
   }
 }
+
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) { return withWorkspace(() => handlePOST(req, ctx)); }
