@@ -3,7 +3,7 @@
   "framework": "nextjs",
   "regions": ["cdg1"],
   "crons": [
-    { "path": "/api/cron/france-travail?slot=morning", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/france-travail?slot=evening", "schedule": "0 15 * * *" }
+    { "path": "/api/cron/collect?slot=morning", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/collect?slot=evening", "schedule": "0 15 * * *" }
   ]
 }

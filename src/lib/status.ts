@@ -1,3 +1,4 @@
+import { isOwner } from "./viewer";
 import "server-only";
 import { config, features } from "./config";
 import { getRepo } from "./db";
@@ -8,8 +9,9 @@ export interface IntegrationStatus {
   storage: { kind: "supabase" | "file"; persistent: boolean };
   gemini: { configured: boolean; scoringModel: string; writingModel: string };
   franceTravail: { configured: boolean };
+  apify: { configured: boolean; enabled: boolean; sourceAuthorized: boolean };
   gmail: { configured: boolean; connected: boolean; email: string | null; connectedAt: string | null };
-  auth: { protected: boolean; locked: boolean };
+  auth: { ownerModeAvailable: boolean };
   cron: { secretConfigured: boolean };
   deployed: boolean;
 }
@@ -18,7 +20,7 @@ export async function getIntegrationStatus(): Promise<IntegrationStatus> {
   const repo = getRepo();
   let gmail = null;
   try {
-    gmail = await getGmailConnection();
+    gmail = await isOwner() ? await getGmailConnection() : null;
   } catch {
     gmail = null;
   }
@@ -31,13 +33,14 @@ export async function getIntegrationStatus(): Promise<IntegrationStatus> {
       writingModel: config.gemini.writingModel,
     },
     franceTravail: { configured: features.franceTravail },
+    apify: { configured: Boolean(config.apify.apiToken), enabled: config.apify.enabled, sourceAuthorized: config.apify.sourceAuthorized },
     gmail: {
       configured: features.gmail,
       connected: Boolean(gmail),
       email: gmail?.email ?? null,
       connectedAt: gmail?.connectedAt ?? null,
     },
-    auth: { protected: features.passwordProtected, locked: features.locked },
+    auth: { ownerModeAvailable: features.ownerMode },
     cron: { secretConfigured: Boolean(config.cronSecret) },
     deployed: config.isDeployed,
   };

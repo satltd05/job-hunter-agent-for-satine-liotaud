@@ -118,12 +118,19 @@ export function LogoutButton() {
     <Button
       variant="ghost"
       onClick={async () => {
-        await api("/api/auth/logout", { method: "POST" });
-        router.push("/login");
+        await api("/api/owner/leave", { method: "POST" });
+        router.push("/");
         router.refresh();
       }}
     >
       <LogOut className="size-4" aria-hidden /> Sign out
     </Button>
   );
+}
+
+export function OwnerUnlock() {
+ const router=useRouter(); const [key,setKey]=useState(''); const [error,setError]=useState(''); const [busy,setBusy]=useState(false);
+ return <details className="glass rounded-2xl p-4 xl:col-span-2"><summary className="cursor-pointer text-sm text-fog">Owner workspace</summary><form className="mt-3 flex flex-wrap gap-2" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{await api('/api/owner/unlock',{method:'POST',json:{key}});setKey('');router.refresh();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>
+ <input aria-label="Owner access key" type="password" autoComplete="current-password" value={key} onChange={e=>setKey(e.target.value)} required maxLength={200} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm"/>
+ <Button type="submit" disabled={busy || !key}>{busy?'Opening...':'Open private workspace'}</Button>{error?<p role="alert" className="text-sm text-danger">{error}</p>:null}</form></details>;
 }

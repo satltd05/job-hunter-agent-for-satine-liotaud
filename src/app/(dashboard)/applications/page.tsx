@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PipelineBoard } from "@/components/applications/PipelineBoard";
 import { ButtonLink, EmptyState, PageHeader, Skeleton } from "@/components/ui";
-import { getRepo } from "@/lib/db";
+import { getReadRepo } from "@/lib/public-repo";
 
 export const metadata: Metadata = { title: "Applications" };
 
@@ -23,7 +23,7 @@ export default function ApplicationsPage() {
 
 async function ApplicationsData() {
   await connection();
-  const repo = getRepo();
+  const repo = (await getReadRepo());
   const [apps, jobs] = await Promise.all([repo.listApplications(), repo.listJobs({ limit: 1000 })]);
   if (apps.length === 0) {
     return (

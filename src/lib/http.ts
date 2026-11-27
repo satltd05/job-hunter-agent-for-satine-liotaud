@@ -33,7 +33,7 @@ export function fail(err: unknown) {
   }
   if (err instanceof FranceTravailError) return NextResponse.json({ error: err.message }, { status: 502 });
   console.error(err);
-  return NextResponse.json({ error: (err as Error)?.message ?? "Unexpected error" }, { status: 500 });
+  return NextResponse.json({ error: "Unexpected server error" }, { status: 500 });
 }
 
 export async function readJson<T extends z.ZodType>(req: Request, schema: T): Promise<z.infer<T>> {

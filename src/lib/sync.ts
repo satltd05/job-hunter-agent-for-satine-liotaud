@@ -4,6 +4,7 @@ import { getRepo } from "./db";
 import { fetchAllOffers } from "./france-travail";
 import { scorePending } from "./scoring";
 import { getSearchPrefs } from "./settings";
+import { consumeQuota } from "./quota";
 import type { SyncRun, SyncTrigger } from "./types";
 
 /**
@@ -11,6 +12,7 @@ import type { SyncRun, SyncTrigger } from "./types";
  * Called twice a day by Vercel Cron, or manually from the dashboard.
  */
 export async function runFranceTravailSync(trigger: Exclude<SyncTrigger, "extension">): Promise<SyncRun> {
+  if (!(await consumeQuota("france-travail:daily", 4, 86400))) throw new Error("France Travail daily search limit reached.");
   const repo = getRepo();
   const run = await repo.createSyncRun({
     source: "france_travail",

@@ -135,7 +135,6 @@ export interface SendApproval {
  */
 export async function sendWithApproval(appId: string, approval: SendApproval): Promise<Application> {
   if (!features.gmail) throw new ApplicationError("Gmail is not configured.");
-  if (features.locked) throw new ApplicationError("Set APP_PASSWORD before sending emails from a deployed dashboard.", 403);
   if (approval.confirmed !== true) throw new ApplicationError("Explicit approval is required to send.", 403);
 
   const repo = getRepo();

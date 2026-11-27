@@ -1,3 +1,4 @@
+import { ownerGuard } from "@/lib/viewer";
 import { connection } from "next/server";
 import { buildLetterPdf } from "@/lib/applications";
 import { getRepo } from "@/lib/db";
@@ -5,6 +6,8 @@ import { fail, HttpError } from "@/lib/http";
 
 /** Download the cover letter as a PDF (to upload on job-site application forms). */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await ownerGuard(_req);
+  if (denied) return denied;
   await connection();
   try {
     const { id } = await params;

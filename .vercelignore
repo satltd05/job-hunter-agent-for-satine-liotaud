@@ -1,0 +1,8 @@
+.git
+.env*
+.data
+.vercel
+node_modules
+.next
+ouvrir-job-hunter.cjs
+*.zip

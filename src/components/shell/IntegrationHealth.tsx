@@ -13,7 +13,8 @@ export async function IntegrationHealth() {
       state: s.storage.kind === "supabase" ? "ok" : s.storage.persistent ? "warn" : "warn",
       detail: s.storage.kind === "supabase" ? "Supabase" : s.storage.persistent ? "Local file" : "Temporary",
     },
-    { label: "France Travail", state: s.franceTravail.configured ? "ok" : "off", detail: s.franceTravail.configured ? "API ready" : "No credentials" },
+    { label: "France Travail", state: s.franceTravail.configured ? "warn" : "off", detail: s.franceTravail.configured ? "Credentials set" : "No credentials" },
+    { label: "Apify", state: s.apify.enabled && s.apify.configured && s.apify.sourceAuthorized ? "ok" : "off", detail: !s.apify.configured ? "Token missing" : "See sync status" },
     { label: "Gemini", state: s.gemini.configured ? "ok" : "off", detail: s.gemini.configured ? "AI scoring" : "Heuristic mode" },
     {
       label: "Gmail",
@@ -34,11 +35,6 @@ export async function IntegrationHealth() {
           </div>
         ))}
       </Link>
-      {!s.auth.protected ? (
-        <p className="px-1 text-[11px] leading-snug text-fog">
-          Open access (no APP_PASSWORD). Fine locally; set a password before deploying.
-        </p>
-      ) : null}
     </div>
   );
 }

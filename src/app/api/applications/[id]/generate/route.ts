@@ -1,3 +1,4 @@
+import { ownerGuard } from "@/lib/viewer";
 import { z } from "zod";
 import { generateForApplication } from "@/lib/applications";
 import { fail, ok, readJson } from "@/lib/http";
@@ -7,6 +8,8 @@ export const maxDuration = 180;
 const schema = z.object({ language: z.enum(["fr", "en"]).default("fr") });
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await ownerGuard(req);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const { language } = await readJson(req, schema);

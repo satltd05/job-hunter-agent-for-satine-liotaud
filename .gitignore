@@ -50,3 +50,6 @@ next-env.d.ts
 /.vitest/
 /.playwright-mcp/
 *.zip
+
+# Private local browser helper, preserved but never published
+/ouvrir-job-hunter.cjs

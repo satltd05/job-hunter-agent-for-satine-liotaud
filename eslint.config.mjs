@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-require-imports": "off",
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".data/**", ".vercel/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".data/**", ".vercel/**", "ouvrir-job-hunter.cjs"]),
 ]);
 
 export default eslintConfig;

@@ -1,9 +1,12 @@
+import { ownerGuard } from "@/lib/viewer";
 import { fail, HttpError, ok } from "@/lib/http";
 import { scoreOne } from "@/lib/scoring";
 
 export const maxDuration = 60;
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await ownerGuard(_req);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const { job, error } = await scoreOne(id);

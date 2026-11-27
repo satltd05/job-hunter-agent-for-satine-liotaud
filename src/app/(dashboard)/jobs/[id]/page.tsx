@@ -1,3 +1,4 @@
+import { OwnerOnly } from "@/components/shell/AccessProvider";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,7 @@ import { FitDial } from "@/components/FitDial";
 import { JobActions } from "@/components/jobs/JobActions";
 import { MethodBadge, ModeBadge, Panel, PanelHeader, Pill, Skeleton, SourceBadge, buttonStyles } from "@/components/ui";
 import { features } from "@/lib/config";
-import { getRepo } from "@/lib/db";
+import { getReadRepo } from "@/lib/public-repo";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { getIntegrationStatus } from "@/lib/status";
 
@@ -23,7 +24,7 @@ export default function JobPage({ params }: { params: Promise<{ id: string }> })
 async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
-  const repo = getRepo();
+  const repo = (await getReadRepo());
   const [job, application, cv, status] = await Promise.all([
     repo.getJob(id),
     repo.getApplicationByJob(id),
@@ -67,7 +68,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
               ))}
             </dl>
             <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
-              <JobActions jobId={job.id} status={job.status} hasCv={Boolean(cv)} />
+              <OwnerOnly><JobActions jobId={job.id} status={job.status} hasCv={Boolean(cv)} /></OwnerOnly>
               {job.url ? (
                 <a href={job.url} target="_blank" rel="noreferrer" className={buttonStyles("secondary", "sm")}>
                   Open original offer <ExternalLink className="size-3.5" aria-hidden />
@@ -141,7 +142,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
           <Panel className="p-6">
             <PanelHeader title="Application assistant" description="Nothing is ever sent without your explicit approval." />
             <div className="mt-5">
-              <ApplicationAssistant
+              <OwnerOnly><ApplicationAssistant
                 key={application?.id ?? "none"}
                 jobId={job.id}
                 initial={application}
@@ -149,7 +150,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
                 hasCv={Boolean(cv)}
                 isSample={job.isSample}
                 geminiConfigured={features.gemini}
-              />
+              /></OwnerOnly>
             </div>
           </Panel>
         </div>

@@ -59,7 +59,8 @@ export function nextCloudRun(now: Date = new Date()): Date {
 
 export function scheduleLabel(): string {
   return CRON_SCHEDULE_UTC_HOURS.map((h) => {
-    const d = new Date(Date.UTC(2026, 0, 15, h, 0, 0));
+    const d = new Date();
+    d.setUTCHours(h, 0, 0, 0);
     return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
   }).join(" & ");
 }

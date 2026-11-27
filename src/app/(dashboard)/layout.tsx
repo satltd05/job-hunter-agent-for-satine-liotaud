@@ -1,3 +1,4 @@
+import { AccessBoundary } from "@/components/shell/AccessBoundary";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BrandMark } from "@/components/shell/BrandMark";
@@ -32,7 +33,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <Suspense fallback={null}>
           <StorageBanner />
         </Suspense>
-        {children}
+        <Suspense fallback={<Skeleton className="h-96" />}><AccessBoundary>{children}</AccessBoundary></Suspense>
       </main>
     </div>
   );

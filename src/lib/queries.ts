@@ -1,14 +1,14 @@
 import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
-import { getRepo } from "./db";
+import { getReadRepo } from "./public-repo";
 import type { Application, CvRecord, Job, SyncRun } from "./types";
 
 /** Server-side reads for pages. Each call opts the render into request time. */
 
 export async function loadJobs(): Promise<Job[]> {
   await connection();
-  return getRepo().listJobs({ limit: 1000 });
+  return (await getReadRepo()).listJobs({ limit: 1000 });
 }
 
 /** Deduplicated per request (the overview page reads it from two components). */
@@ -20,7 +20,7 @@ export const loadOverview = cache(async function loadOverview(): Promise<{
   freshLast24h: number;
 }> {
   await connection();
-  const repo = getRepo();
+  const repo = (await getReadRepo());
   const dayAgo = Date.now() - 86_400_000;
   const [jobs, applications, runs, cvFull] = await Promise.all([
     repo.listJobs({ limit: 1000 }),
@@ -34,7 +34,7 @@ export const loadOverview = cache(async function loadOverview(): Promise<{
 
 export async function loadCv(): Promise<CvRecord | null> {
   await connection();
-  return stripCv(await getRepo().getActiveCv());
+  return stripCv(await (await getReadRepo()).getActiveCv());
 }
 
 function stripCv<T extends { fileBase64?: string | null }>(cv: T | null): Omit<T, "fileBase64"> | null {

@@ -1,3 +1,4 @@
+import { ownerGuard } from "@/lib/viewer";
 import { z } from "zod";
 import { getRepo } from "@/lib/db";
 import { fail, HttpError, ok, readJson } from "@/lib/http";
@@ -22,6 +23,8 @@ const patchSchema = z.object({
 });
 
 export async function PATCH(req: Request, { params }: Ctx) {
+  const denied = await ownerGuard(req);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const patch = await readJson(req, patchSchema);

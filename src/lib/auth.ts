@@ -1,13 +1,17 @@
 /**
- * Minimal single-user session handling, implemented with Web Crypto so the
- * same code runs in the Next.js proxy and in route handlers.
+ * Access model (no login screen, no accounts):
  *
- * Session cookie value: `<expiresAtMs>.<hmac>` signed with SESSION_SECRET
- * (or a key derived from APP_PASSWORD when SESSION_SECRET is not set).
+ * - Everyone who opens the site is a VISITOR and sees a public view of real listings.
+ * - The owner switches her own browser to OWNER mode from Settings using a private key sent in a POST body, which sets a signed,
+ *   httpOnly cookie. Owner mode enables uploads, AI generation, syncs, Gmail.
+ * - The Chrome extension and Vercel Cron use their own bearer secrets.
+ *
+ * Implemented with Web Crypto so the same code runs in the proxy and in
+ * route handlers. Session cookie value: `<expiresAtMs>.<hmac>`.
  */
 
 export const SESSION_COOKIE = "jh_session";
-export const SESSION_TTL_DAYS = 14;
+export const SESSION_TTL_DAYS = 30;
 
 const encoder = new TextEncoder();
 
@@ -16,19 +20,23 @@ function readEnv(name: string): string | undefined {
   return v && v.trim() !== "" ? v.trim() : undefined;
 }
 
+export function getOwnerKey(): string | null {
+  return readEnv("OWNER_KEY") ?? readEnv("APP_PASSWORD") ?? null;
+}
+
 export function getSessionSecret(): string | null {
   const explicit = readEnv("SESSION_SECRET");
   if (explicit) return explicit;
-  const pw = readEnv("APP_PASSWORD");
-  return pw ? `derived-from-password:${pw}` : null;
+  const owner = getOwnerKey();
+  return owner ? `derived-from-owner-key:${owner}` : null;
 }
 
-export function isPasswordProtected(): boolean {
-  return Boolean(readEnv("APP_PASSWORD"));
-}
-
-export function isLocked(): boolean {
-  return Boolean(readEnv("VERCEL")) && !readEnv("APP_PASSWORD");
+/**
+ * Local development without any OWNER_KEY: the single local user is the
+ * owner (nothing is public). A deployed instance never gets this shortcut.
+ */
+export function isLocalOpenMode(): boolean {
+  return process.env.NODE_ENV === "development" && !readEnv("VERCEL") && !getOwnerKey();
 }
 
 function toBase64Url(bytes: ArrayBuffer): string {
@@ -62,7 +70,7 @@ export async function createSessionToken(now = Date.now()): Promise<string> {
   const secret = getSessionSecret();
   if (!secret) throw new Error("No session secret configured");
   const expires = now + SESSION_TTL_DAYS * 24 * 3600 * 1000;
-  return `${expires}.${await hmac(secret, `session:${expires}`)}`;
+  return `${expires}.${await hmac(secret, `owner-session:${expires}`)}`;
 }
 
 export async function verifySessionToken(token: string | undefined, now = Date.now()): Promise<boolean> {
@@ -70,23 +78,29 @@ export async function verifySessionToken(token: string | undefined, now = Date.n
   if (!secret || !token) return false;
   const [expStr, sig] = token.split(".");
   const exp = Number(expStr);
-  if (!sig || !Number.isFinite(exp) || exp < now) return false;
-  return safeEqual(sig, await hmac(secret, `session:${exp}`));
+  if (token.split(".").length !== 2 || !sig || !Number.isFinite(exp) || exp <= now) return false;
+  return safeEqual(sig, await hmac(secret, `owner-session:${exp}`));
 }
 
-export async function checkPassword(candidate: string): Promise<boolean> {
-  const pw = readEnv("APP_PASSWORD");
-  if (!pw) return false;
-  // Compare HMACs so the comparison time does not depend on the password length.
-  const k = "password-check";
-  return safeEqual(await hmac(k, candidate), await hmac(k, pw));
+/** True when the request comes from the owner (signed cookie, or local open mode). */
+export async function isOwnerSession(cookieValue: string | undefined): Promise<boolean> {
+  if (isLocalOpenMode()) return true;
+  return verifySessionToken(cookieValue);
+}
+
+export async function checkOwnerKey(candidate: string | null | undefined): Promise<boolean> {
+  const key = getOwnerKey();
+  if (!key || !candidate) return false;
+  // Compare HMACs so timing does not depend on the key length.
+  const k = "owner-key-check";
+  return safeEqual(await hmac(k, candidate), await hmac(k, key));
 }
 
 /**
  * Token the Chrome extension sends as `Authorization: Bearer <token>`.
  * INGEST_TOKEN wins; otherwise it is derived from the session secret so the
- * Settings page can display it. Only a LOCAL, unprotected install falls back
- * to the well-known "local-dev" token; a deployed instance without any secret
+ * Settings page can show it to the owner. Only a LOCAL install without any
+ * secret falls back to "local-dev"; a deployed instance without a secret
  * returns null and every ingest request is refused (fail closed).
  */
 export async function getIngestToken(): Promise<string | null> {

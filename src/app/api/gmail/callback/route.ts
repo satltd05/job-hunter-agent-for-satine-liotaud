@@ -1,8 +1,11 @@
+import { ownerGuard } from "@/lib/viewer";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeEqual } from "@/lib/auth";
 import { exchangeCode, redirectUriFor } from "@/lib/gmail";
 
 export async function GET(req: NextRequest) {
+  const denied = await ownerGuard(req, true);
+  if (denied) return denied;
   const url = req.nextUrl;
   const back = (params: Record<string, string>) => {
     const target = new URL("/settings", req.url);

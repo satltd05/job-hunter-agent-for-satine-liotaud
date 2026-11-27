@@ -1,3 +1,4 @@
+import { ownerGuard } from "@/lib/viewer";
 import { z } from "zod";
 import { sendWithApproval } from "@/lib/applications";
 import { fail, ok, readJson } from "@/lib/http";
@@ -16,6 +17,8 @@ const schema = z.object({
 });
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await ownerGuard(req);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const approval = await readJson(req, schema);

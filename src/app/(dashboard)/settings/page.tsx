@@ -1,11 +1,13 @@
+import { isOwner } from "@/lib/viewer";
+import { OwnerOnly } from "@/components/shell/AccessProvider";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { SearchPrefsForm } from "@/components/settings/SearchPrefsForm";
-import { CopyField, GmailControls, LogoutButton, SampleDataControls } from "@/components/settings/SettingsControls";
+import { CopyField, GmailControls, LogoutButton, SampleDataControls, OwnerUnlock } from "@/components/settings/SettingsControls";
 import { Panel, PanelHeader, PageHeader, Pill, Skeleton, StatusDot } from "@/components/ui";
 import { getIngestToken } from "@/lib/auth";
-import { getRepo } from "@/lib/db";
+import { getReadRepo } from "@/lib/public-repo";
 import { formatDateTime } from "@/lib/format";
 import { SAMPLE_COUNT } from "@/lib/sample-data";
 import { getSearchPrefs } from "@/lib/settings";
@@ -53,17 +55,18 @@ function IntegrationRow({
 }
 
 async function SettingsData({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const owner = await isOwner();
   const sp = await searchParams;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const origin = `${proto}://${host}`;
 
-  const repo = getRepo();
+  const repo = (await getReadRepo());
   const [status, prefs, token, jobs] = await Promise.all([
     getIntegrationStatus(),
     getSearchPrefs(repo),
-    getIngestToken(),
+    owner ? getIngestToken() : Promise.resolve(null),
     repo.listJobs({ limit: 1000 }),
   ]);
   const sampleCount = jobs.filter((j) => j.isSample).length;
@@ -72,11 +75,12 @@ async function SettingsData({ searchParams }: { searchParams: Promise<Record<str
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      {!owner && status.auth.ownerModeAvailable ? <OwnerUnlock /> : null}
       <div className="space-y-4">
         <Panel className="p-6">
           <PanelHeader title="Search preferences" description="Used by the France Travail sync and by the extension's “Open my searches” button." />
           <div className="mt-5">
-            <SearchPrefsForm initial={prefs} />
+            <OwnerOnly><SearchPrefsForm initial={prefs} /></OwnerOnly>
           </div>
         </Panel>
 
@@ -84,7 +88,7 @@ async function SettingsData({ searchParams }: { searchParams: Promise<Record<str
           <PanelHeader title="Chrome extension" description="Paste these two values in the extension popup, under Connection." />
           <div className="mt-5 space-y-4">
             <CopyField label="Dashboard URL" value={origin} />
-            <CopyField label="Extension token" value={token ?? "Set APP_PASSWORD or INGEST_TOKEN first"} secret={Boolean(token)} />
+            {owner && token ? <CopyField label="Extension token" value={token} secret /> : <p className="text-sm text-fog">Extension credentials are private.</p>}
             <div className="glass-inset rounded-2xl p-4 text-sm text-mist">
               <p className="font-medium text-ink">Install it once</p>
               <ol className="mt-2 space-y-1.5">
@@ -127,7 +131,7 @@ async function SettingsData({ searchParams }: { searchParams: Promise<Record<str
                 <span className="mt-1 block break-all text-ink">{origin}/api/gmail/callback</span>
               </p>
             )}
-            <GmailControls configured={status.gmail.configured} connected={status.gmail.connected} />
+            <OwnerOnly><GmailControls configured={status.gmail.configured} connected={status.gmail.connected} /></OwnerOnly>
           </div>
         </Panel>
 
@@ -137,7 +141,7 @@ async function SettingsData({ searchParams }: { searchParams: Promise<Record<str
             description={`${SAMPLE_COUNT} fictional offers for demonstrations. They are labelled “Sample data” everywhere, have no real link and cannot be emailed.`}
           />
           <div className="mt-4">
-            <SampleDataControls sampleCount={sampleCount} />
+            <OwnerOnly><SampleDataControls sampleCount={sampleCount} /></OwnerOnly>
           </div>
         </Panel>
 
@@ -180,14 +184,14 @@ async function SettingsData({ searchParams }: { searchParams: Promise<Record<str
               envVars="CRON_SECRET"
             />
             <IntegrationRow
-              name="Dashboard password"
+              name="Owner workspace"
               kind="Access"
-              state={status.auth.protected ? "ok" : "warn"}
-              detail={status.auth.protected ? "Protected" : "Open access"}
+              state={status.auth.ownerModeAvailable ? "ok" : "warn"}
+              detail={status.auth.ownerModeAvailable ? "Private actions protected; public browsing open" : "Private actions disabled"}
               envVars="APP_PASSWORD (optional: SESSION_SECRET, INGEST_TOKEN)"
             />
           </ul>
-          {status.auth.protected ? (
+          {owner ? (
             <div className="mt-4">
               <LogoutButton />
             </div>

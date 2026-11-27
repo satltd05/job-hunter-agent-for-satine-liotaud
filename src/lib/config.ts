@@ -19,12 +19,19 @@ export const config = {
   isDeployed: Boolean(env("VERCEL")),
 
   auth: {
-    password: env("APP_PASSWORD"),
+    ownerKey: env("OWNER_KEY") ?? env("APP_PASSWORD"),
     sessionSecret: env("SESSION_SECRET"),
   },
 
   cronSecret: env("CRON_SECRET"),
   ingestToken: env("INGEST_TOKEN"),
+
+  apify: {
+    apiToken: env("APIFY_API_TOKEN"),
+    actorId: "misceres~indeed-scraper",
+    enabled: env("APIFY_ENABLED") === "true",
+    sourceAuthorized: env("APIFY_INDEED_AUTHORIZED") === "true",
+  },
 
   supabase: {
     url: env("SUPABASE_URL") ?? env("NEXT_PUBLIC_SUPABASE_URL"),
@@ -63,7 +70,6 @@ export const features = {
   franceTravail: Boolean(config.franceTravail.clientId && config.franceTravail.clientSecret),
   gemini: Boolean(config.gemini.apiKey),
   gmail: Boolean(config.google.clientId && config.google.clientSecret),
-  passwordProtected: Boolean(config.auth.password),
-  /** Deployed without APP_PASSWORD: the dashboard is locked until it is set. */
-  locked: Boolean(config.isDeployed && !config.auth.password),
+  /** Owner mode can be unlocked with the private owner link. */
+  ownerMode: Boolean(config.auth.ownerKey),
 };

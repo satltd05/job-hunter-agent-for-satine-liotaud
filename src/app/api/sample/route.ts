@@ -1,3 +1,4 @@
+import { ownerGuard } from "@/lib/viewer";
 import { after } from "next/server";
 import { getRepo } from "@/lib/db";
 import { fail, ok } from "@/lib/http";
@@ -8,6 +9,8 @@ export const maxDuration = 120;
 
 /** Load the clearly-labelled fictional demo listings. */
 export async function POST() {
+  const denied = await ownerGuard();
+  if (denied) return denied;
   try {
     const repo = getRepo();
     const res = await repo.upsertJobs(buildSampleJobs());
@@ -22,6 +25,8 @@ export async function POST() {
 
 /** Remove every sample listing (and applications attached to them). */
 export async function DELETE() {
+  const denied = await ownerGuard();
+  if (denied) return denied;
   try {
     return ok({ deleted: await getRepo().deleteSampleData() });
   } catch (err) {

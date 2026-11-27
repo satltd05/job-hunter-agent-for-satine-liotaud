@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     if (!safeEqual(auth, `Bearer ${config.cronSecret}`)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-  } else if (config.isDeployed) {
+  } else {
     return NextResponse.json({ error: "CRON_SECRET is not configured" }, { status: 401 });
   }
   const run = await runFranceTravailSync("cron");

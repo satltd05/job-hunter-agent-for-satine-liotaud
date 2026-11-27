@@ -1,3 +1,6 @@
+import { ApifySyncControl } from "@/components/sync/ApifySyncControl";
+import { getIntegrationStatus } from "@/lib/status";
+import { OwnerOnly } from "@/components/shell/AccessProvider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -7,7 +10,7 @@ import { RunFranceTravailButton } from "@/components/sync/RunFranceTravailButton
 import { isFranceTravailAuthBlocked, SyncSummary } from "@/components/sync/SyncSummary";
 import { Panel, PanelHeader, PageHeader, Pill, Skeleton, SourceBadge, StatusDot } from "@/components/ui";
 import { features } from "@/lib/config";
-import { getRepo } from "@/lib/db";
+import { getReadRepo } from "@/lib/public-repo";
 import { formatDateTime, scheduleLabel } from "@/lib/format";
 import { lastRunBySource } from "@/lib/queries";
 import type { SyncRun } from "@/lib/types";
@@ -47,9 +50,10 @@ function RunStatus({ run }: { run: SyncRun }) {
 
 async function SyncData() {
   await connection();
-  const runs = await getRepo().listSyncRuns({ limit: 60 });
+  const [runs, integrations] = await Promise.all([(await getReadRepo()).listSyncRuns({ limit: 60 }), getIntegrationStatus()]);
   return (
     <div className="space-y-4">
+      <Panel className="p-6"><PanelHeader title="Cloud: Indeed via Apify" description="Prepared for two daily searches. Source authorization and a free Apify account are required." /><p className="mt-3 text-sm text-fog">{!integrations.apify.configured ? "Awaiting Apify token." : !integrations.apify.sourceAuthorized ? "Awaiting authorization for automated source access." : !integrations.apify.enabled ? "Collection disabled." : "Collection enabled: up to 10 offers per search."}</p><div className="mt-4"><OwnerOnly><ApifySyncControl enabled={integrations.apify.configured && integrations.apify.enabled && integrations.apify.sourceAuthorized} /></OwnerOnly></div></Panel>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Panel className="p-6">
           <PanelHeader
@@ -66,7 +70,7 @@ async function SyncData() {
             }
           />
           <div className="mt-5">
-            <RunFranceTravailButton configured={features.franceTravail} />
+            <OwnerOnly><RunFranceTravailButton configured={features.franceTravail} /></OwnerOnly>
           </div>
           <p className="mt-4 text-xs text-dim">
             Keywords, departments and contract types come from{" "}
@@ -107,7 +111,7 @@ async function SyncData() {
           <div className="mt-6 border-t border-white/[0.08] pt-5">
             <PanelHeader title="Scoring" description={features.gemini ? "Gemini scores offers in batches of five." : "Gemini is not configured: scores use the keyword heuristic."} />
             <div className="mt-3">
-              <RescoreButtons geminiConfigured={features.gemini} />
+              <OwnerOnly><RescoreButtons geminiConfigured={features.gemini} /></OwnerOnly>
             </div>
           </div>
         </Panel>

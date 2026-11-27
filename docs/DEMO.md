@@ -1,6 +1,6 @@
 # Demo script (about 6 minutes)
 
-- **Live application:** https://job-hunter-agent-for-satine-liotaud.vercel.app (password: `APP_PASSWORD` in your private `.env.local`)
+- **Live application:** https://job-hunter-agent-for-satine-liotaud.vercel.app (public access; private owner actions are unlocked from Settings)
 - **Source code:** https://github.com/satltd05/job-hunter-agent-for-satine-liotaud
 
 ## Before the demo (10 minutes, once)

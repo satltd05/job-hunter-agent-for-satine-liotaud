@@ -1,3 +1,4 @@
+import { ownerGuard } from "@/lib/viewer";
 import { z } from "zod";
 import { getRepo } from "@/lib/db";
 import { fail, ok, readJson } from "@/lib/http";
@@ -16,6 +17,8 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  const denied = await ownerGuard(req);
+  if (denied) return denied;
   try {
     const opts = await readJson(req, schema);
     if (opts.rescoreAll) await getRepo().clearAllScores();

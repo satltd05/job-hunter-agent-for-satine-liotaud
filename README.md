@@ -12,6 +12,12 @@ Built for the *Entrepreneurial Methods – Automation* assignment (ESCE), and us
 | Dashboard design | [`src/app/`](src/app/): dark glassmorphism dashboard with filters, scores, application pipeline and sync status |
 | GitHub / Vercel deployment | [`vercel.json`](vercel.json) (cron), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 
+## Public access and privacy
+
+The original six-section app is public. Real listings and their source links are visible without an account. CVs, personal matching, applications, Gmail and extension credentials remain in the private owner workspace, unlocked from Settings. Public requests cannot trigger AI usage, syncs, uploads or sends.
+
+Run `supabase/quotas.sql` once to install atomic quotas (already applied to the linked project). The twice-daily collection route preserves France Travail and also prepares Indeed through Apify; see [docs/APIFY.md](docs/APIFY.md).
+
 ## How it works
 
 ```mermaid
@@ -59,8 +65,8 @@ Data is stored in `.data/db.json` (git-ignored). To turn on the real integration
 
 | Variable | Needed for | Without it |
 |---|---|---|
-| `APP_PASSWORD` | Signing in to the dashboard | Open locally; **a deployed dashboard stays locked** |
-| `CRON_SECRET` | Vercel Cron calling `/api/cron/france-travail` | Cron refused on Vercel |
+| `OWNER_KEY` (or existing `APP_PASSWORD`) | Private owner actions in Settings | Public browsing remains open; owner actions unavailable |
+| `CRON_SECRET` | Vercel Cron calling `/api/cron/collect` | Cron refused on Vercel |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Persistent storage | Local JSON file (temporary `/tmp` on Vercel) |
 | `FRANCE_TRAVAIL_CLIENT_ID`, `FRANCE_TRAVAIL_CLIENT_SECRET` | France Travail sync | Sync shows "not configured" |
 | `GEMINI_API_KEY` | AI scoring, CV parsing, letters | Keyword heuristic and templates (labelled) |
@@ -72,7 +78,7 @@ Full setup, step by step: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 ## Live deployment
 
-- **Application:** https://job-hunter-agent-for-satine-liotaud.vercel.app (password-protected)
+- **Application:** https://job-hunter-agent-for-satine-liotaud.vercel.app (public access, six sections)
 - **Source code:** https://github.com/satltd05/job-hunter-agent-for-satine-liotaud
 
 ## Feature status (27 Nov 2026)
@@ -83,7 +89,7 @@ Every row says how it was verified. Details: **[docs/TESTING.md](docs/TESTING.md
 
 | Feature | Evidence |
 |---|---|
-| Public deployment on Vercel, password protection | Anonymous visitors are redirected to sign-in; the API answers 401 without a session; sign-in works |
+| Public deployment on Vercel, private owner workspace | Six pages open without login; private API actions return 403; owner access uses a signed cookie |
 | Supabase database | Data written through the live site was read back from Supabase; row-level security blocks the public key |
 | Chrome extension extraction | The extractor returned every offer on the live HelloWork (30), Meteojob (20) and Indeed (16) result pages, and full descriptions on offer pages |
 | Browser offers in production | **30 real HelloWork offers** (6 with full descriptions) stored in production through the extension's ingest endpoint and token. No sample data in production |
@@ -113,7 +119,7 @@ Every row says how it was verified. Details: **[docs/TESTING.md](docs/TESTING.md
 src/app/(dashboard)/   pages: overview, jobs, job detail, applications, CV, sync, settings
 src/app/api/           route handlers (ingest, cron, CV, scoring, applications, Gmail, settings…)
 src/lib/               integrations (france-travail, gemini, gmail), scoring, storage (Supabase / file)
-src/proxy.ts           password protection (Next.js 16 proxy)
+src/proxy.ts           public browsing and private API protection
 extension/             Chrome extension (Manifest V3, no build step)
 supabase/schema.sql    database schema (row-level security on, no public access)
 tests/                 vitest unit tests (64)

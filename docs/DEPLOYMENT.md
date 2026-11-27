@@ -31,13 +31,13 @@ GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) then 
 
    | Name | Value |
    |---|---|
-   | `APP_PASSWORD` | a strong password: you'll use it to sign in |
+   | `OWNER_KEY` or existing `APP_PASSWORD` | Private owner access from Settings; public browsing stays open |
    | `CRON_SECRET` | a random string of 32+ characters (for example from a password generator) |
    | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | from step 2 |
 
-3. Deploy. Open `https://<project>.vercel.app` and sign in with `APP_PASSWORD`.
+3. Apply `supabase/quotas.sql`, then deploy. Open `https://<project>.vercel.app` without signing in. Private controls can be unlocked from Settings with the owner key. Disable Vercel Authentication for the public production domain.
 
-[`vercel.json`](../vercel.json) declares two cron jobs on `/api/cron/france-travail`, at 06:00 and 15:00 UTC (07:00/16:00 Paris in winter, 08:00/17:00 in summer). On the free Hobby plan each job runs once a day and may start at any minute within that hour. Check **Project → Settings → Cron Jobs** after deploying.
+[`vercel.json`](../vercel.json) declares two cron jobs on `/api/cron/collect`, at 06:00 and 15:00 UTC (07:00/16:00 Paris in winter, 08:00/17:00 in summer). On the free Hobby plan each job runs once a day and may start at any minute within that hour. Check **Project → Settings → Cron Jobs** after deploying.
 
 > After adding or changing an environment variable, redeploy (**Deployments → ⋯ → Redeploy**) for it to take effect.
 
@@ -93,7 +93,7 @@ How sending works: **Save as Gmail draft** only creates a draft. **Review and se
 
 | Symptom | Fix |
 |---|---|
-| "This dashboard is locked" | Set `APP_PASSWORD` in Vercel and redeploy |
+| Private actions unavailable | Configure an owner key and unlock the workspace from Settings; public browsing needs no key |
 | Data disappears on Vercel | Supabase isn't configured; the app falls back to temporary storage |
 | France Travail "authentication failed (401)" | Check the ID/secret and that the app is subscribed to *Offres d'emploi v2* |
 | Gemini "quota" in Sync status | Free quota reached; scoring resumes later, or use **Quick score without Gemini** |

@@ -1,3 +1,4 @@
+import { OwnerOnly } from "@/components/shell/AccessProvider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CvUpload } from "@/components/cv/CvUpload";
@@ -43,7 +44,7 @@ async function CvData() {
       <Panel className="p-6">
         <PanelHeader title={cv ? "Replace your CV" : "Upload your CV"} />
         <div className="mt-4">
-          <CvUpload hasCv={Boolean(cv)} />
+          <OwnerOnly><CvUpload hasCv={Boolean(cv)} /></OwnerOnly>
         </div>
         {cv ? (
           <div className="mt-6 border-t border-white/[0.08] pt-5">
@@ -52,7 +53,7 @@ async function CvData() {
               description="Re-score every offer after editing your CV or when Gemini becomes available."
             />
             <div className="mt-3">
-              <RescoreButtons geminiConfigured={features.gemini} />
+              <OwnerOnly><RescoreButtons geminiConfigured={features.gemini} /></OwnerOnly>
             </div>
           </div>
         ) : null}

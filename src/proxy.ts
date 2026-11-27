@@ -1,37 +1,38 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocked, isPasswordProtected, SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { isOwnerSession, SESSION_COOKIE } from "@/lib/auth";
 
 /**
- * Paths reachable without a dashboard session. They authenticate themselves:
+ * The dashboard pages are public (public listings). This proxy adds an early
+ * gate for the API: every write, and every read of private data, requires the
+ * owner session. Machine endpoints authenticate themselves:
+ * - /api/ingest*  → Chrome extension bearer token
  * - /api/cron/*   → CRON_SECRET bearer sent by Vercel Cron
- * - /api/ingest/* → extension bearer token
+ * - /api/owner/*  → owner unlock form / leave owner mode
  */
-const PUBLIC_PREFIXES = ["/login", "/api/auth/", "/api/cron/", "/api/ingest", "/api/health"];
+const SELF_AUTHENTICATED = ["/api/ingest", "/api/ingest/config", "/api/cron/france-travail", "/api/cron/collect", "/api/owner/unlock", "/api/owner/leave"];
+
+/** Reads that would expose private data (letters, Gmail account). */
+const OWNER_ONLY_READS = [/^\/api\/applications\/[^/]+\/letter$/, /^\/api\/gmail\//];
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+export function needsOwner(pathname: string, method: string): boolean {
+  if (!pathname.startsWith("/api/")) return false;
+  if (SELF_AUTHENTICATED.includes(pathname)) return false;
+  if (!SAFE_METHODS.has(method.toUpperCase())) return true;
+  return OWNER_ONLY_READS.some((re) => re.test(pathname));
+}
 
 export async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  if (PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p))) {
-    return NextResponse.next();
-  }
-
-  // Local / unprotected mode: everything is open (a banner warns about it).
-  if (!isPasswordProtected() && !isLocked()) return NextResponse.next();
-
-  const ok = !isLocked() && (await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value));
-  if (ok) return NextResponse.next();
-
-  if (pathname.startsWith("/api/")) {
-    return NextResponse.json(
-      { error: isLocked() ? "Dashboard locked: set APP_PASSWORD" : "Not signed in" },
-      { status: 401 },
-    );
-  }
-  const url = request.nextUrl.clone();
-  url.pathname = "/login";
-  url.search = `?next=${encodeURIComponent(pathname + search)}`;
-  return NextResponse.redirect(url);
+  const { pathname } = request.nextUrl;
+  if (!needsOwner(pathname, request.method)) return NextResponse.next();
+  if (await isOwnerSession(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
+  return NextResponse.json(
+    { error: "This action is reserved for the private owner workspace." },
+    { status: 403 },
+  );
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt).*)"],
+  matcher: ["/api/:path*"],
 };

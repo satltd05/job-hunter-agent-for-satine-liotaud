@@ -2,6 +2,7 @@ import "server-only";
 import { GoogleGenAI, type Part } from "@google/genai";
 import { z } from "zod";
 import { config } from "./config";
+import { consumeQuota } from "./quota";
 import type { CvProfileData, CvSuggestion, Job, ScoreResult } from "./types";
 
 export class GeminiError extends Error {
@@ -16,6 +17,11 @@ export class GeminiError extends Error {
 }
 
 let client: GoogleGenAI | null = null;
+async function boundedGenerate(params: Parameters<GoogleGenAI["models"]["generateContent"]>[0]) {
+  const allowed = await consumeQuota("gemini:daily", 80, 86400);
+  if (!allowed) throw new GeminiError("Application Gemini daily quota reached", 429, true);
+  return ai().models.generateContent(params);
+}
 function ai(): GoogleGenAI {
   if (!config.gemini.apiKey) throw new GeminiError("Gemini is not configured (GEMINI_API_KEY missing)");
   client ??= new GoogleGenAI({ apiKey: config.gemini.apiKey });
@@ -46,7 +52,7 @@ async function generateJson<T>(opts: {
 }): Promise<T> {
   let text: string | undefined;
   try {
-    const res = await retryIfOverloaded(() => ai().models.generateContent({
+    const res = await retryIfOverloaded(() => boundedGenerate({
       model: opts.model,
       contents: [{ role: "user", parts: opts.parts }],
       config: {
@@ -54,6 +60,7 @@ async function generateJson<T>(opts: {
         responseMimeType: "application/json",
         responseJsonSchema: opts.schema,
         temperature: opts.temperature ?? 0.2,
+        maxOutputTokens: 8192,
         abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 45_000),
       },
     }));
@@ -97,7 +104,7 @@ async function withModelFallback<T>(preferred: string, run: (model: string) => P
     return await run(preferred);
   } catch (err) {
     const fallback = config.gemini.scoringModel;
-    if (fallback === preferred) throw err;
+    if (fallback === preferred || (err instanceof GeminiError && err.quota)) throw err;
     return run(fallback);
   }
 }
@@ -170,7 +177,7 @@ export async function extractCvProfile(cvText: string): Promise<CvProfileData> {
 export async function transcribePdf(base64: string): Promise<string> {
   const model = config.gemini.scoringModel;
   try {
-    const res = await ai().models.generateContent({
+    const res = await boundedGenerate({
       model,
       contents: [
         {
@@ -181,7 +188,7 @@ export async function transcribePdf(base64: string): Promise<string> {
           ],
         },
       ],
-      config: { abortSignal: AbortSignal.timeout(60_000) },
+      config: { abortSignal: AbortSignal.timeout(60_000), maxOutputTokens: 8192 },
     });
     return res.text ?? "";
   } catch (err) {

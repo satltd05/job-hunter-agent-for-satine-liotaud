@@ -1,3 +1,5 @@
+import { getReadRepo } from "@/lib/public-repo";
+import { ownerGuard } from "@/lib/viewer";
 import { after, connection } from "next/server";
 import { features } from "@/lib/config";
 import { CvParseError, detectCvType, extractCvText, MAX_CV_BYTES, CV_MIME } from "@/lib/cv-parse";
@@ -13,7 +15,7 @@ export const maxDuration = 120;
 export async function GET() {
   await connection();
   try {
-    const cv = await getRepo().getActiveCv();
+    const cv = await (await getReadRepo()).getActiveCv();
     if (!cv) return ok({ cv: null });
     const { fileBase64: _f, rawText, ...rest } = cv;
     void _f;
@@ -24,6 +26,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await ownerGuard(req);
+  if (denied) return denied;
   try {
     const form = await req.formData().catch(() => null);
     const file = form?.get("file");
