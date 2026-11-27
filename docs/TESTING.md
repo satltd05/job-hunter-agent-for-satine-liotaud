@@ -7,7 +7,7 @@ Last run: **27 November 2026**, on Windows 11 with Node 24 and Next.js 16.4.6.
 | Area | Result | How it was tested | Needs credentials / external service? |
 |---|---|---|---|
 | Type-check, lint | ✅ Pass | `npm run typecheck`, `npm run lint` | No |
-| Unit tests | ✅ 60 / 60 pass | `npm test` (vitest), see below | No (external APIs mocked) |
+| Unit tests | ✅ 62 / 62 pass | `npm test` (vitest), see below | No (external APIs mocked) |
 | Production build | ✅ Pass | `npm run build`: every page partially prerendered, APIs dynamic | No |
 | Dashboard pages | ✅ Works | Production server, checked in a browser at 1440 px and 390 px | No |
 | Sample data load / remove | ✅ Works | API end-to-end | No |
@@ -34,7 +34,7 @@ Last run: **27 November 2026**, on Windows 11 with Node 24 and Next.js 16.4.6.
 | `tests/extractors.test.ts` | Site detection; Indeed list + right pane + offer page; HelloWork cards and aria-labels; Meteojob cards; WTTJ list; JSON-LD offer pages; security-check pages are ignored; unsupported sites; French/English relative dates |
 | `tests/heuristic.test.ts` | Skill detection (accents, word boundaries), CV profile, junior vs senior ranking, scores always 1–10, templates, contact lines never used as a headline |
 | `tests/france-travail.test.ts` | OAuth token request and cache, search parameters, offer mapping, 206/204 handling, de-duplication, per-keyword errors |
-| `tests/mime-auth-ingest.test.ts` | RFC 2047 subjects, multipart attachments, header-injection guard, session tokens (tampering, expiry), extension token, ingest validation |
+| `tests/mime-auth-ingest.test.ts` | RFC 2047 subjects, multipart attachments, header-injection guard, session tokens (tampering, expiry), extension token (fails closed when deployed without a secret), same-origin redirect after login, ingest validation |
 | `tests/file-repo.test.ts` | Insert/merge without data loss, re-scoring when a description gets richer, applications, sync runs, settings, CV kept single, sample data flagged and removable |
 | `tests/gemini.test.ts` | Structured-output request, prompt-injection guard in the system prompt, score clamping, missing results, quota errors, invalid JSON, writing-model fallback |
 | `tests/scoring-applications.test.ts` | Scoring without a CV, heuristic mode, batches of 5 with a clean stop on quota, fallback per batch; sending refused without approval, after content changes, or for sample data; sent once with the PDF letter and CV attached; PDF rendering with unsupported characters |

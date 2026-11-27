@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { api } from "@/lib/client-api";
 
 export function LoginForm({ next }: { next: string }) {
@@ -20,7 +21,8 @@ export function LoginForm({ next }: { next: string }) {
         setError(null);
         try {
           await api("/api/auth/login", { method: "POST", json: { password } });
-          router.replace(next);
+          // Defence in depth: `next` is already sanitised server-side.
+          router.replace(safeNextPath(next));
           router.refresh();
         } catch (err) {
           setError((err as Error).message);

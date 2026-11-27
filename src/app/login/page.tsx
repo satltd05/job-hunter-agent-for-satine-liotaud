@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BrandMark } from "@/components/shell/BrandMark";
 import { LoginForm } from "./LoginForm";
 import { isLocked } from "@/lib/auth";
+import { safeNextPath } from "@/lib/safe-redirect";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -40,6 +41,5 @@ async function LoginBody({ searchParams }: { searchParams: Promise<{ next?: stri
       </div>
     );
   }
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-  return <LoginForm next={safeNext} />;
+  return <LoginForm next={safeNextPath(next)} />;
 }

@@ -99,7 +99,7 @@ src/lib/               integrations (france-travail, gemini, gmail), scoring, st
 src/proxy.ts           password protection (Next.js 16 proxy)
 extension/             Chrome extension (Manifest V3, no build step)
 supabase/schema.sql    database schema (row-level security on, no public access)
-tests/                 vitest unit tests (60)
+tests/                 vitest unit tests (62)
 docs/                  deployment, testing, demo script
 ```
 

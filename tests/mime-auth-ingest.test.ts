@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSessionToken, getIngestToken, safeEqual, verifyBearer, verifySessionToken } from "@/lib/auth";
 import { toJobInputs, ingestSchema } from "@/lib/ingest";
 import { buildMimeMessage, encodeHeader, isValidEmail, toBase64Url } from "@/lib/mime";
+import { safeNextPath } from "@/lib/safe-redirect";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -64,11 +65,32 @@ describe("auth", () => {
     expect(await getIngestToken()).toBe("explicit-token");
   });
 
-  it("uses the local-dev token only when nothing is configured", async () => {
+  it("uses the local-dev token only locally when nothing is configured", async () => {
     vi.stubEnv("APP_PASSWORD", "");
     vi.stubEnv("SESSION_SECRET", "");
     vi.stubEnv("INGEST_TOKEN", "");
+    vi.stubEnv("VERCEL", "");
     expect(await getIngestToken()).toBe("local-dev");
+  });
+
+  it("fails closed on a deployment without any secret", async () => {
+    vi.stubEnv("APP_PASSWORD", "");
+    vi.stubEnv("SESSION_SECRET", "");
+    vi.stubEnv("INGEST_TOKEN", "");
+    vi.stubEnv("VERCEL", "1");
+    const token = await getIngestToken();
+    expect(token).toBeNull();
+    expect(await verifyBearer("Bearer local-dev", token)).toBe(false);
+  });
+
+  it("only allows same-origin paths after login", () => {
+    expect(safeNextPath("/jobs?x=1#top")).toBe("/jobs?x=1#top");
+    expect(safeNextPath("/\\evil.com")).toBe("/");
+    expect(safeNextPath("//evil.com")).toBe("/");
+    expect(safeNextPath("https://evil.com")).toBe("/");
+    expect(safeNextPath("/%2F%2Fevil.com")).toBe("/%2F%2Fevil.com");
+    expect(safeNextPath("/\tjobs")).toBe("/");
+    expect(safeNextPath(undefined)).toBe("/");
   });
 
   it("checks bearer headers in constant time", async () => {

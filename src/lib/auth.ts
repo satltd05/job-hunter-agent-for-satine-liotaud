@@ -85,18 +85,20 @@ export async function checkPassword(candidate: string): Promise<boolean> {
 /**
  * Token the Chrome extension sends as `Authorization: Bearer <token>`.
  * INGEST_TOKEN wins; otherwise it is derived from the session secret so the
- * Settings page can display it. Local, unprotected installs use "local-dev".
+ * Settings page can display it. Only a LOCAL, unprotected install falls back
+ * to the well-known "local-dev" token; a deployed instance without any secret
+ * returns null and every ingest request is refused (fail closed).
  */
-export async function getIngestToken(): Promise<string> {
+export async function getIngestToken(): Promise<string | null> {
   const explicit = readEnv("INGEST_TOKEN");
   if (explicit) return explicit;
   const secret = getSessionSecret();
   if (secret) return `jh_${(await hmac(secret, "ingest-token-v1")).slice(0, 32)}`;
-  return "local-dev";
+  return readEnv("VERCEL") ? null : "local-dev";
 }
 
-export async function verifyBearer(header: string | null, expected: string): Promise<boolean> {
-  if (!header) return false;
+export async function verifyBearer(header: string | null, expected: string | null): Promise<boolean> {
+  if (!header || !expected) return false;
   const m = header.match(/^Bearer\s+(.+)$/i);
   if (!m) return false;
   return safeEqual(m[1].trim(), expected);

@@ -84,7 +84,7 @@ async function SettingsData({ searchParams }: { searchParams: Promise<Record<str
           <PanelHeader title="Chrome extension" description="Paste these two values in the extension popup, under Connection." />
           <div className="mt-5 space-y-4">
             <CopyField label="Dashboard URL" value={origin} />
-            <CopyField label="Extension token" value={token} secret />
+            <CopyField label="Extension token" value={token ?? "Set APP_PASSWORD or INGEST_TOKEN first"} secret={Boolean(token)} />
             <div className="glass-inset rounded-2xl p-4 text-sm text-mist">
               <p className="font-medium text-ink">Install it once</p>
               <ol className="mt-2 space-y-1.5">
