@@ -16,7 +16,7 @@ Vercel deployment: dpl_C6wixXUGR6Tpy1ZbaVGdkwJ2fzVP (READY)
 - Vercel runtime error query for this deployment returned no errors during verification.
 - Configured secret values and private file paths were checked before publishing; none included in the commit.
 
-Blocked external features: France Travail rejects credentials; APIFY_API_TOKEN is absent and source authorization is required; Gmail OAuth is not configured. No CV is currently uploaded, so personal matching requires the owner's CV. Apify fixtures are tests only; no live Apify results are claimed. No paid subscription was created.
+Blocked external features: France Travail rejects credentials; Apify token is validated and configured, but source authorization is required; Gmail OAuth is not configured. No CV is currently uploaded, so personal matching requires the owner's CV. Apify account and actor pricing were checked live without starting a collection. Apify fixtures are tests only; no live Apify results are claimed. No paid subscription was created.
 
 Reproduce public checks: BASE_URL=<production-origin> node scripts/verify-public.mjs
 Reproduce private checks: BASE_URL=<production-origin> node scripts/verify-owner.mjs (reads the existing local owner key; never prints it).

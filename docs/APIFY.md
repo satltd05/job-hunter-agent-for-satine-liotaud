@@ -4,7 +4,7 @@ The original app uses the same Supabase `jobs` table, deduplication and Gemini s
 
 Activation requires `APIFY_API_TOKEN` on the server, `APIFY_ENABLED=true`, and `APIFY_INDEED_AUTHORIZED=true` only after permission for automated Indeed access has been confirmed. Indeed's terms require express written permission for automated access except their conditional robots.txt permission. Merely having an Apify token does not establish that permission. Do not bypass source protections.
 
-The token is currently missing. No real Apify collection has been claimed or executed. Add it securely to `.env.local` and Vercel production; never commit it. Gmail also requires its own OAuth configuration.
+The token was added to `.env.local`, validated against Apify, and stored as a Vercel production Secret. The account is FREE ($0 monthly base, $5 credits, $0 used at verification). Current actor pricing is pay-per-event ($0.006 per result on FREE). Collection remains disabled pending source authorization. No real Apify collection has been claimed or executed; never commit the token. Gmail also requires its own OAuth configuration.
 
 The route `/api/cron/collect` runs at 06:00 and 15:00 UTC (07:00 and 16:00 Paris in winter; 08:00 and 17:00 in summer). Each slot is reserved atomically in Supabase, preventing concurrent duplicate runs. France Travail remains in this pipeline even when its API rejects authorization. Apify is skipped with an explicit reason until activation is complete. The owner can also start a search from Sync status.
 
