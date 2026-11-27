@@ -1,0 +1,18 @@
+import { z } from "zod";
+import { generateForApplication } from "@/lib/applications";
+import { fail, ok, readJson } from "@/lib/http";
+
+export const maxDuration = 120;
+
+const schema = z.object({ language: z.enum(["fr", "en"]).default("fr") });
+
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    const { language } = await readJson(req, schema);
+    const { app, warning } = await generateForApplication(id, language);
+    return ok({ application: app, warning: warning ?? null });
+  } catch (err) {
+    return fail(err);
+  }
+}

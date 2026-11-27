@@ -1,0 +1,195 @@
+:root {
+  color-scheme: dark;
+  --night: #070b1c;
+  --ink: #e8ecf8;
+  --mist: #b9c3e0;
+  --fog: #8892b3;
+  --mint: #5eead4;
+  --iris: #a78bfa;
+  --amber: #fbbf24;
+  --danger: #fb7185;
+  --ok: #4ade80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  padding: 14px;
+  font: 13px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(300px 200px at 0% 0%, rgba(124, 58, 237, 0.35), transparent 70%),
+    radial-gradient(260px 200px at 100% 30%, rgba(20, 184, 166, 0.25), transparent 70%),
+    var(--night);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.brand-name {
+  margin: 0;
+  font-weight: 650;
+  font-size: 14px;
+}
+.brand-sub {
+  margin: 0;
+  color: var(--fog);
+  font-size: 12px;
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
+  backdrop-filter: blur(12px);
+}
+
+.muted {
+  margin: 0 0 4px;
+  color: var(--fog);
+  font-size: 12px;
+}
+
+.site {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+.site.unsupported {
+  color: var(--fog);
+  font-weight: 400;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: var(--ink);
+}
+
+button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+}
+button:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+button.primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #a78bfa, #8b6cf6);
+  color: var(--night);
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+select,
+input[type="url"],
+input[type="password"] {
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0 10px;
+}
+select {
+  flex: 1;
+  min-width: 0;
+}
+
+label {
+  display: block;
+  margin: 8px 0;
+  color: var(--fog);
+  font-size: 12px;
+}
+label input[type="url"],
+label input[type="password"] {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mist);
+}
+
+summary {
+  cursor: pointer;
+  color: var(--mist);
+}
+
+.result {
+  margin-top: 10px;
+}
+.result ul {
+  list-style: none;
+  margin: 6px 0 10px;
+  padding: 0;
+  max-height: 170px;
+  overflow: auto;
+}
+.result li {
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.result li small {
+  display: block;
+  color: var(--fog);
+}
+
+.status {
+  margin: 8px 0 0;
+  min-height: 1em;
+  color: var(--mist);
+}
+.status.ok {
+  color: var(--ok);
+}
+.status.warn {
+  color: var(--amber);
+}
+.status.error {
+  color: var(--danger);
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+}
+footer a {
+  color: var(--iris);
+}

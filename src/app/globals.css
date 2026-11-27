@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-instrument), ui-sans-serif, sans-serif;
+
+  --color-night: #070b1c;
+  --color-deep: #0d1330;
+  --color-ink: #e8ecf8;
+  --color-mist: #b9c3e0;
+  --color-fog: #8892b3;
+  --color-dim: #5d678a;
+
+  /* Fit ramp: one hue, brighter = better fit */
+  --color-fit-hi: #5eead4;
+  --color-fit-mid: #2bb5a3;
+  --color-fit-lo: #3b5b66;
+  --color-fit-track: rgba(148, 163, 210, 0.16);
+
+  --color-iris: #a78bfa;
+  --color-iris-strong: #8b6cf6;
+  --color-amber: #fbbf24;
+  --color-danger: #fb7185;
+  --color-ok: #4ade80;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-night);
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100dvh;
+  color: var(--color-ink);
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(124, 58, 237, 0.28), transparent 60%),
+    radial-gradient(900px 600px at 95% 10%, rgba(20, 184, 166, 0.2), transparent 60%),
+    radial-gradient(800px 600px at 60% 110%, rgba(244, 114, 182, 0.12), transparent 60%),
+    linear-gradient(180deg, #070b1c 0%, #0a0f26 50%, #070b1c 100%);
+  background-attachment: fixed;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Frosted glass surfaces — two levels of emphasis, not one look everywhere. */
+@utility glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 60px -30px rgba(2, 6, 23, 0.9);
+}
+
+@utility glass-strong {
+  background:
+    radial-gradient(600px 240px at 0% 0%, rgba(94, 234, 212, 0.12), transparent 70%),
+    radial-gradient(500px 260px at 100% 100%, rgba(167, 139, 250, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 40px 80px -40px rgba(2, 6, 23, 0.95);
+}
+
+@utility glass-inset {
+  background: rgba(7, 11, 28, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-fit-hi);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: rgba(94, 234, 212, 0.3);
+  }
+  input,
+  textarea,
+  select {
+    color-scheme: dark;
+  }
+}
+
+/* The single orchestrated motion: the hero dial fills once on load. */
+@keyframes dial-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.dial-seg-animate {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dial-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial-seg-animate {
+    animation: none;
+  }
+}
+
+/* Horizontal nav on small screens: swipeable, no visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Thin, quiet scrollbars inside glass panels */
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
